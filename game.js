@@ -1091,7 +1091,7 @@
     const top = shadowy(new T3.Mesh(pizzaKinds[vi].geo, pizzaKinds[vi].mat), true, false);
     top.rotation.y = rand(0, Math.PI * 2);
     const under = shadowy(new T3.Mesh(underGeo, underMat), true, false); under.position.y = 0.0005;
-    g.add(top, under); g.scale.setScalar(PIZZA_SCALE);
+    g.add(top, under); g.scale.setScalar(PIZZA_SCALE); g.userData.variant = VARIANTS[vi];
     scene.add(g);
     return g;
   }
@@ -1136,6 +1136,9 @@
 
   // ---------- ゲーム状態 ----------
   let state = 'title';
+  let closeup = null, closeRect = null;   // キャッチしたピッツァのアップ（画面右上の小窓）
+  const closeCam = new T3.PerspectiveCamera(32, 4 / 3, 0.02, 20);
+  const PIZZA_NAMES = { margherita: 'Margherita', diavola: 'Diavola', quattro: 'Quattro Formaggi' };
   let pizzas = [], plates = [], decals = [], texts = [];
   let score = 0, catches = 0, perfects = 0, combo = 0, maxCombo = 0, level = 1;
   let throwTimer = 0, time = 0, shake = 0, deathTimer = 0, lastTable = -1, handCooldown = 0;
@@ -1154,7 +1157,7 @@
   function clearWorld() {
     [...pizzas, ...plates].forEach((o) => { if (o.mesh) scene.remove(o.mesh); if (o.ring) scene.remove(o.ring); if (o.pizza) scene.remove(o.pizza); });
     particles.forEach((p) => scene.remove(p.obj)); decals.forEach((d) => scene.remove(d));
-    pizzas = []; plates = []; particles = []; decals = []; texts = [];
+    pizzas = []; plates = []; particles = []; decals = []; texts = []; closeup = null; closeRect = null;
   }
   function reset() {
     clearWorld();
@@ -1315,7 +1318,8 @@
       let pts = 100 + Math.min(combo - 1, 20) * 10;
       if (perfect) { pts += 100; perfects++; sfx.perfect(); }
       score += pts; sfx.catch(combo);
-      bestPlate.pizza = p.mesh; bestPlate.served = 1.6; bestPlate.idle = 0;
+      bestPlate.pizza = p.mesh; bestPlate.served = 2.1; bestPlate.idle = 0;
+      closeup = { plate: bestPlate, pizza: p.mesh, t: 0, dur: 1.9, perfect, a0: Math.PI / 2 + rand(-0.5, 0.5), dir: Math.random() < 0.5 ? -1 : 1, name: PIZZA_NAMES[p.mesh.userData.variant] || 'Pizza' };
       p.mesh.rotation.set(0, p.mesh.rotation.y, 0);
       const at = new V3(bestPlate.pos.x, TABLE_TOP + 0.25, bestPlate.pos.z);
       texts.push({ pos: at, text: perfect ? `PERFETTO! +${pts}` : `+${pts}`, color: perfect ? '#ffd23f' : '#ffffff', life: 1.0, size: perfect ? 26 : 22 });
@@ -1418,6 +1422,7 @@
       chef.wind = 0;
     }
     updateParticles(dt);
+    if (closeup) { closeup.t += dt; if (closeup.t >= closeup.dur || !closeup.pizza.parent) { closeup = null; closeRect = null; } }
   }
 
   // ---------- 入力（フリック） ----------
@@ -1507,6 +1512,45 @@
   // ---------- 2D オーバーレイ（文字・吹き出し） ----------
   function project(v) { tmpV.copy(v).project(camera); return { x: (tmpV.x * 0.5 + 0.5) * vw, y: (-tmpV.y * 0.5 + 0.5) * vh, behind: tmpV.z > 1 }; }
   const headW = new V3();
+  // キャッチしたピッツァを小窓でアップに（ゆっくり回り込むカメラ）
+  function renderCloseup() {
+    if (!closeup || state === 'title') { closeRect = null; return; }
+    const k = closeup.t, d = closeup.dur;
+    const open = clamp(Math.min(k / 0.2, (d - k) / 0.25), 0, 1), e = 1 - Math.pow(1 - open, 3);
+    if (e < 0.03) { closeRect = null; return; }
+    const full = Math.min(vw * (vw < 600 ? 0.64 : 0.46), vh * 0.42, 360), w = Math.round(full * (0.55 + 0.45 * e)), h = Math.round(w * 0.72);
+    const x = Math.round(vw - w - 12 - (full - w) / 2), y = 64;
+    closeRect = { x, y, w, h, e };
+    const c = closeup.plate.pos, ang = closeup.a0 + closeup.dir * k * 0.45, dist = 0.5 - k * 0.04;
+    closeCam.aspect = w / h; closeCam.updateProjectionMatrix();
+    closeCam.position.set(c.x + Math.cos(ang) * dist, TABLE_TOP + 0.2 + 0.04 * Math.sin(k), c.z + Math.sin(ang) * dist);
+    closeCam.lookAt(c.x, TABLE_TOP + 0.03, c.z);
+    renderer.shadowMap.autoUpdate = false;
+    renderer.setScissorTest(true); renderer.setScissor(x, vh - y - h, w, h); renderer.setViewport(x, vh - y - h, w, h);
+    renderer.render(scene, closeCam);
+    renderer.setScissorTest(false); renderer.setViewport(0, 0, vw, vh);
+    renderer.shadowMap.autoUpdate = true;
+  }
+  function drawCloseupFrame(g) {
+    if (!closeRect || !closeup) return;
+    const { x, y, w, h, e } = closeRect;
+    g.save(); g.globalAlpha = e;
+    g.lineWidth = 4; g.strokeStyle = 'rgba(255,248,236,.95)'; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 12;
+    g.beginPath(); g.roundRect(x - 2, y - 2, w + 4, h + 4, 8); g.stroke(); g.shadowBlur = 0;
+    const bh = Math.max(26, h * 0.17), grd = g.createLinearGradient(0, y + h - bh * 1.6, 0, y + h);
+    grd.addColorStop(0, 'rgba(30,15,8,0)'); grd.addColorStop(1, 'rgba(30,15,8,.75)');
+    g.fillStyle = grd; g.fillRect(x, y + h - bh * 1.6, w, bh * 1.6);
+    g.textBaseline = 'middle'; g.textAlign = 'left';
+    g.font = `400 ${Math.round(bh * 0.85)}px "Playball", Georgia, serif`; g.fillStyle = '#fff3dc';
+    g.fillText(closeup.name, x + 10, y + h - bh * 0.55);
+    if (closeup.perfect) {   // 右上のバッジ
+      g.font = `800 ${Math.round(bh * 0.48)}px "M PLUS Rounded 1c", sans-serif`;
+      const tw = g.measureText('PERFETTO!').width + 16, th = bh * 0.8;
+      g.fillStyle = '#c8102e'; g.beginPath(); g.roundRect(x + w - tw - 8, y + 8, tw, th, th / 2); g.fill();
+      g.fillStyle = '#ffd23f'; g.textAlign = 'center'; g.fillText('PERFETTO!', x + w - 8 - tw / 2, y + 8 + th / 2 + 1);
+    }
+    g.restore();
+  }
   function drawOverlay() {
     const g = fxc;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, vw, vh);
@@ -1515,10 +1559,12 @@
       const p = t.screen ? { x: t.x * vw, y: t.y * vh } : project(t.pos);
       g.globalAlpha = clamp(t.life * 2, 0, 1);
       g.font = `800 ${t.size}px "M PLUS Rounded 1c", sans-serif`;
+      const half = g.measureText(t.text).width / 2 + 6; p.x = clamp(p.x, half, vw - half);   // 画面の端で切れないように
       g.lineWidth = 5; g.strokeStyle = 'rgba(40,22,12,.85)'; g.strokeText(t.text, p.x, p.y);
       g.fillStyle = t.color; g.fillText(t.text, p.x, p.y);
     }
     g.globalAlpha = 1;
+    drawCloseupFrame(g);
     if (chef.sayT > 0 && chef.say && state !== 'title') {
       chef.head.getWorldPosition(headW); headW.y += 0.42;
       const p = project(headW);
@@ -1542,7 +1588,7 @@
     handPlate.visible = handPlate.visible && (state === 'play' || state === 'title' || state === 'paused');
     if (shake > 0) camera.position.set(camBase.x + rand(-1, 1) * shake * 0.03, camBase.y + rand(-1, 1) * shake * 0.03, camBase.z);
     else camera.position.copy(camBase);
-    if (!noRender) { renderer.render(scene, camera); drawOverlay(); }
+    if (!noRender) { renderer.render(scene, camera); renderCloseup(); drawOverlay(); }
     requestAnimationFrame(frame);
   }
   resize();
