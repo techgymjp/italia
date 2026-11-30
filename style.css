@@ -52,6 +52,7 @@ html, body {
 .overlay {
   position: absolute; inset: 0; display: none;
   align-items: center; justify-content: center; padding: 16px;
+  padding-bottom: calc(16px + var(--banner-h, 0px));   /* アプリのバナー広告の高さぶん空ける */
   background: rgba(30, 14, 8, .55);
 }
 .overlay.show { display: flex; }
@@ -109,6 +110,9 @@ html, body {
 }
 .share-link:hover, .share-link:focus-visible { background: #f6e7cf; }
 .share-msg { margin: 6px 0 0; min-height: 1.2em; font-size: 13px; color: #2f6b3a; font-weight: 700; word-break: break-all; }
+.card-title .sub { font-size: 18px; }
+.card-title .best { font-size: 16px; }
+.card-howto .howto { font-size: 15px; }
 /* タイトル・結果カード：縦画面は1列、横画面（高さが低い）は2列 */
 .card-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "info" "actions"; }
 .g-head { grid-area: head; min-width: 0; }
@@ -127,11 +131,14 @@ html, body {
 }
 @media (orientation: landscape) and (max-height: 560px) {
   .overlay {
-    padding: 8px max(10px, env(safe-area-inset-right, 0px)) 8px max(10px, env(safe-area-inset-left, 0px));
+    padding: 8px max(10px, env(safe-area-inset-right, 0px)) calc(8px + var(--banner-h, 0px)) max(10px, env(safe-area-inset-left, 0px));
   }
   .card { padding: 12px 16px; border-width: 3px; border-radius: 16px; }
   .card-grid { width: min(780px, 100%); column-gap: 18px; align-items: center; }
-  .card-title { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-areas: "head info" "actions info"; }
+  .card-title { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "head actions"; }
+  .card-howto { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); grid-template-areas: "head info" "actions info"; }
+  .card-title .sub { font-size: 16px; }
+  .card-howto .howto { font-size: 13px; }
   .card-over { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "head actions" "info actions"; }
   .logo { font-size: 46px; }
   .logo.small { font-size: 40px; }
@@ -162,6 +169,10 @@ html, body {
   .share-link { min-height: 32px; font-size: 13px; }
   .result b { font-size: 18px; }
 }
+.legal { margin: 10px 0 0; font-size: 12px; color: #8a6a52; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
+.legal a, .legal-btn { color: #8a6a52; font: inherit; font-size: 12px; text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; }
+.countdown { height: 6px; border-radius: 3px; background: #ecdcc2; overflow: hidden; margin-top: 12px; }
+#continue-bar { height: 100%; width: 100%; background: var(--red); transform-origin: left; }
 .result { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 4px; }
 .result div { background: #f6e7cf; border-radius: 10px; padding: 8px; }
 .result .lbl { display: block; font-size: 11px; color: #9a6b4b; }

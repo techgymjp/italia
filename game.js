@@ -18,6 +18,10 @@
       how4: '💥 1枚でも落としたら <b>ゲームオーバー</b>',
       keys: '指を動かした長さ＝距離、向き＝方向。動かしている間は、お皿が止まる位置に青い印が出ます。',
       keysKbd: 'キーボード：←→ で狙い、スペース長押しで力をためて離すと投げる',
+      howtoBtn: 'あそびかた', howtoTitle: 'あそびかた', back: 'もどる',
+      continueText: '広告を見ると、落としたピッツァをもう一度投げてもらえます', continueBtn: '▶ 広告を見て続ける', continueLeft: 'あと {n} 回使えます', giveUp: 'あきらめる',
+      retries: 'やり直し {n} 回', shareRetry: '（やり直し {n} 回）',
+      privacy: 'プライバシーポリシー', privacyUrl: 'https://techgym.jp/privacy-policy/', adSettings: '広告の設定',
       share: '結果をシェア', copy: 'コピー', copied: 'コピーしました！', copyFail: 'コピーできませんでした。この文章を選んでコピーしてください：',
       shareText: '🍕 Pizzaiolo でスコア {score}！ ピッツァを {catches} 枚キャッチ（ど真ん中 {perfects} 枚）。あなたは何枚キャッチできる？',
       loading: '音を準備中… {p}%', start: 'Andiamo! はじめる', resume: '再開する', toTitle: 'タイトルへ', retry: 'もう一度',
@@ -35,6 +39,10 @@
       how4: '💥 Drop a single pizza and it’s <b>game over</b>',
       keys: 'How far you swipe sets the distance, the direction sets the aim. A blue mark shows where the plate will stop.',
       keysKbd: 'Keyboard: ← → to aim, hold Space to charge, release to throw.',
+      howtoBtn: 'How to play', howtoTitle: 'How to play', back: 'Back',
+      continueText: 'Watch an ad and the pizzaiolo will throw the dropped pizza again.', continueBtn: '▶ Watch an ad to continue', continueLeft: '{n} left', giveUp: 'Give up',
+      retries: 'Retries: {n}', shareRetry: ' ({n} retries)',
+      privacy: 'Privacy policy', privacyUrl: 'https://techgym.jp/privacy-policy-en/', adSettings: 'Ad settings',
       share: 'Share your score', copy: 'Copy', copied: 'Copied!', copyFail: 'Couldn’t copy. Select this text and copy it:',
       shareText: '🍕 I scored {score} in Pizzaiolo and caught {catches} pizzas ({perfects} perfect). How many can you catch?',
       loading: 'Preparing sound… {p}%', start: 'Andiamo! Start', resume: 'Resume', toTitle: 'Back to title', retry: 'Play again',
@@ -52,6 +60,10 @@
       how4: '💥 Se ne cade anche una sola, è <b>game over</b>',
       keys: 'La lunghezza dello swipe decide la distanza, la direzione la mira. Un segno blu mostra dove si fermerà il piatto.',
       keysKbd: 'Tastiera: ← → per mirare, tieni premuto Spazio per caricare e rilascia per lanciare.',
+      howtoBtn: 'Come si gioca', howtoTitle: 'Come si gioca', back: 'Indietro',
+      continueText: 'Guarda una pubblicità e il pizzaiolo lancerà di nuovo la pizza caduta.', continueBtn: '▶ Guarda e continua', continueLeft: 'Ancora {n} volte', giveUp: 'Mi arrendo',
+      retries: 'Riprovi: {n}', shareRetry: ' ({n} riprovi)',
+      privacy: 'Privacy', privacyUrl: 'https://techgym.jp/privacy-policy-en/', adSettings: 'Impostazioni annunci',
       share: 'Condividi il punteggio', copy: 'Copia', copied: 'Copiato!', copyFail: 'Copia non riuscita. Seleziona e copia questo testo:',
       shareText: '🍕 Ho fatto {score} punti a Pizzaiolo prendendo {catches} pizze ({perfects} perfette). Quante ne prendi tu?',
       loading: 'Preparo l’audio… {p}%', start: 'Andiamo! Si comincia', resume: 'Riprendi', toTitle: 'Torna al menu', retry: 'Ancora una volta',
@@ -1235,6 +1247,8 @@
 
   // ---------- ゲーム状態 ----------
   let state = 'title';
+  let retries = 0, lastMiss = null, continueT = 0;
+  const MAX_RETRIES = 3, CONTINUE_SECS = 7;   // リワード広告で続けられる回数と、案内を出しておく秒数
   let closeup = null, closeRect = null;   // キャッチしたピッツァのアップ（画面右上の小窓）
   const closeCam = new T3.PerspectiveCamera(32, 4 / 3, 0.02, 20);
   const PIZZA_NAMES = { margherita: 'Margherita', diavola: 'Diavola', quattro: 'Quattro Formaggi' };
@@ -1260,7 +1274,7 @@
   }
   function reset() {
     clearWorld();
-    score = 0; catches = 0; perfects = 0; combo = 0; maxCombo = 0; level = 1;
+    score = 0; catches = 0; perfects = 0; combo = 0; maxCombo = 0; level = 1; retries = 0; lastMiss = null;
     throwTimer = 1.8; time = 0; shake = 0; lastTable = -1; handCooldown = 0;
     chef.mood = 'happy'; say('Benvenuti!', 1.4);
     updateHud();
@@ -1278,14 +1292,16 @@
     return new V3(t.x + rand(-1, 1) * (t.w / 2 - inset), TABLE_TOP, t.z + rand(-1, 1) * (t.d / 2 - inset));
   }
 
-  function launchPizza(delay = 0) {
-    const p = levelParams(), target = pickTarget();
+  function launchPizza(delay = 0, preset = null) {
+    const p = levelParams(), target = preset ? preset.target.clone() : pickTarget();
     const ring = new T3.Mesh(new T3.PlaneGeometry(CATCH_R * 2, CATCH_R * 2), new T3.MeshBasicMaterial({ map: ringTex, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
     ring.rotation.x = -Math.PI / 2; ring.position.set(target.x, TABLE_TOP + 0.002, target.z); scene.add(ring);
-    pizzas.push({
-      t: -0.45 - delay, dur: p.flight * rand(0.93, 1.08), target, ring,
-      peak: rand(0.55, 0.95), curve: Math.random() < p.curve ? rand(0.5, 0.9) * (Math.random() < 0.5 ? -1 : 1) : 0,
+    const shape = preset || {
+      dur: p.flight * rand(0.93, 1.08), peak: rand(0.55, 0.95), curve: Math.random() < p.curve ? rand(0.5, 0.9) * (Math.random() < 0.5 ? -1 : 1) : 0,
       spin: rand(5, 9) * (Math.random() < 0.5 ? -1 : 1), wob: rand(0, 6), markFrom: p.markFrom,
+    };
+    pizzas.push({
+      t: -0.45 - delay, dur: shape.dur, target, ring, peak: shape.peak, curve: shape.curve, spin: shape.spin, wob: shape.wob, markFrom: shape.markFrom,
       mesh: null, p0: null, thrown: false, done: false,
     });
   }
@@ -1442,6 +1458,7 @@
     } else {
       // 落下 → ゲームオーバー
       combo = 0; sfx.splat(); sfx.miss(); Music.volume(0.15, 0.2); shake = 0.6;
+      lastMiss = { preset: { target: p.target.clone(), dur: p.dur, peak: p.peak, curve: p.curve, spin: p.spin, wob: p.wob, markFrom: p.markFrom }, decalFrom: decals.length };
       p.mesh.position.set(p.target.x, TABLE_TOP + 0.004, p.target.z);
       p.mesh.rotation.set(rand(-0.06, 0.06), p.spinA || 0, rand(-0.06, 0.06));
       p.mesh.scale.set(1.04 * PIZZA_SCALE, 0.6 * PIZZA_SCALE, 1.04 * PIZZA_SCALE);
@@ -1450,7 +1467,7 @@
       spawnBits(new V3(p.target.x, TABLE_TOP + 0.02, p.target.z), 'cheese', 10, 1.4);
       decals.push(p.mesh);
       chef.mood = 'shock'; say('Mamma mia!', 3);
-      state = 'dying'; deathTimer = 1.8;
+      state = 'dying'; deathTimer = 2.4;   // 落ちた様子を見届けてから次へ
     }
   }
 
@@ -1523,7 +1540,11 @@
     } else if (state === 'dying') {
       updatePlates(dt);
       deathTimer -= dt;
-      if (deathTimer <= 0) gameOver();
+      if (deathTimer <= 0) { if (canContinue()) showContinue(); else gameOver(); }
+    } else if (state === 'continue') {
+      continueT -= dt;
+      $('#continue-bar').style.transform = `scaleX(${clamp(continueT / CONTINUE_SECS, 0, 1)})`;
+      if (continueT <= 0) giveUp();
     } else {
       chef.wind = 0;
     }
@@ -1593,7 +1614,7 @@
   const meter = $('#power'), meterFill = $('#power-fill'), aimEl = $('#power-aim');
   window.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
-    if ((k === ' ' || k === 'enter') && (state === 'title' || state === 'over')) { e.preventDefault(); startGame(); return; }
+    if ((k === ' ' || k === 'enter') && (state === 'title' || state === 'over' || state === 'howto')) { e.preventDefault(); withInterstitial(startGame); return; }
     if ((k === 'p' || k === 'escape') && (state === 'play' || state === 'paused')) { togglePause(); return; }
     if (state !== 'play') return;
     if (['arrowleft', 'arrowright', 'a', 'd'].includes(k)) { keys.add(k); e.preventDefault(); }
@@ -1731,13 +1752,57 @@
     $('#hud-level').textContent = level;
     $('#hud-best').textContent = Math.max(best, score);
   }
+  const ALL_SCREENS = ['#screen-title', '#screen-howto', '#screen-continue', '#screen-over', '#screen-pause'];
+  // 全画面広告（アプリのみ）を出してから次の画面へ。Web 版ではすぐに進む
+  let busy = false;
+  async function withInterstitial(next) {
+    if (busy) return;
+    busy = true;
+    Ads.setBanner(next === toTitle);   // 広告が閉じたあとにバナーが一瞬出ないよう、次の画面に合わせておく
+    try { await Ads.showInterstitial(); } finally { busy = false; }
+    next();
+  }
   function startGame() {
     if (!audioReady) return;
     audio(); reset();
     Music.setTempo(1); Music.volume(0.55, 0.1); Music.restart();
     state = 'play'; handPlate.visible = true;
-    ['#screen-title', '#screen-over', '#screen-pause'].forEach((id) => show(id, false));
+    ALL_SCREENS.forEach((id) => show(id, false));
     $('#hud').classList.remove('hidden');
+    Ads.setBanner(false);
+  }
+  function showHowto() {
+    state = 'howto';
+    show('#screen-title', false); show('#screen-howto', true);
+    Ads.setBanner(true);
+  }
+  // ピッツァを落としたとき：リワード広告を見ると、同じピッツァをもう一度投げてもらえる（アプリのみ）
+  const canContinue = () => Ads.rewardAvailable && retries < MAX_RETRIES;
+  function showContinue() {
+    state = 'continue'; continueT = CONTINUE_SECS;
+    $('#continue-left').textContent = t('continueLeft', { n: MAX_RETRIES - retries });
+    show('#screen-continue', true);
+  }
+  async function acceptContinue() {
+    if (state !== 'continue') return;
+    state = 'adwait';
+    const result = await Ads.showRewarded();
+    show('#screen-continue', false);
+    if (result === 'rewarded') doRetry(); else gameOver();   // 最後まで見たときだけ続けられる
+  }
+  function giveUp() {
+    if (state !== 'continue') return;
+    show('#screen-continue', false);
+    gameOver();
+  }
+  function doRetry() {
+    retries++;
+    const m = lastMiss; lastMiss = null;
+    if (m) decals.splice(m.decalFrom).forEach((d) => scene.remove(d));   // 落ちたピッツァを片付ける
+    chef.mood = 'happy'; say('Ancora!', 1.2);
+    state = 'play'; Music.volume(0.55, 0.3); Music.start();
+    if (m) launchPizza(0.6, m.preset);   // 同じ着地点・同じ軌道でもう一度
+    throwTimer = Math.max(throwTimer, 2.4);
   }
   function gameOver() {
     state = 'over'; Music.setTempo(0.9); Music.volume(0.3, 0.8);
@@ -1748,28 +1813,72 @@
     $('#over-perfect').textContent = perfects;
     $('#over-combo').textContent = maxCombo;
     $('#over-best').textContent = isBest ? t('newBest') : t('best', { n: best });
-    lastResult = { score, catches, perfects }; updateShare();
+    $('#over-retries').hidden = !retries; $('#over-retries').textContent = t('retries', { n: retries });
+    lastResult = { score, catches, perfects, retries }; updateShare();
     updateHud();
     show('#screen-over', true);
+    Ads.setBanner(true);
+  }
+  function pauseGame() {
+    if (state !== 'play') return;
+    state = 'paused'; pointerActive = false; aimMark.visible = false; show('#screen-pause', true); Music.stop();
+    Ads.setBanner(true);
+  }
+  function resumeGame() {
+    if (state !== 'paused') return;
+    state = 'play'; show('#screen-pause', false); Music.start();
+    Ads.setBanner(false);
   }
   function togglePause() {
-    if (state === 'play') { state = 'paused'; pointerActive = false; show('#screen-pause', true); Music.stop(); }
-    else if (state === 'paused') { state = 'play'; show('#screen-pause', false); Music.start(); }
+    if (state === 'play') pauseGame();
+    else if (state === 'paused') withInterstitial(resumeGame);   // 再開の前に全画面広告（アプリのみ）
   }
   function toTitle() {
     state = 'title'; clearWorld(); chef.mood = 'happy'; chef.sayT = 0;
     Music.setTempo(1); Music.volume(0.55, 0.3); Music.start();
-    ['#screen-over', '#screen-pause'].forEach((id) => show(id, false));
+    ALL_SCREENS.forEach((id) => show(id, false));
     $('#hud').classList.add('hidden');
     $('#title-best').textContent = best ? t('best', { n: best }) : '';
     show('#screen-title', true);
+    Ads.setBanner(true);
   }
-  $('#btn-start').addEventListener('click', startGame);
+  $('#btn-start').addEventListener('click', () => { if (audioReady) withInterstitial(startGame); });
+  $('#btn-howto').addEventListener('click', showHowto);
+  $('#btn-howto-play').addEventListener('click', () => { if (audioReady) withInterstitial(startGame); });
+  $('#btn-howto-back').addEventListener('click', () => withInterstitial(toTitle));
+  $('#btn-continue').addEventListener('click', acceptContinue);
+  $('#btn-giveup').addEventListener('click', giveUp);
+
+  // ---------- アプリ（Capacitor）だけの機能 ----------
+  const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  const plugin = (name) => (NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins[name] : null);
+  // 広告を出している間は音を止める（ads.js から呼ばれる）
+  window.GameAudio = {
+    suspend() { if (actx) actx.suspend(); },
+    resume() { if (actx && !document.hidden) actx.resume(); },
+  };
+  // Android の戻るボタン：プレイ中はポーズ、タイトルと結果画面ではアプリを終了
+  const capApp = plugin('App');
+  if (capApp) capApp.addListener('backButton', () => {
+    if (Ads.showing || busy) return;
+    if (state === 'play') pauseGame();
+    else if (state === 'paused') withInterstitial(resumeGame);
+    else if (state === 'continue') giveUp();
+    else if (state === 'howto') withInterstitial(toTitle);
+    else if (state === 'title' || state === 'over') capApp.exitApp();
+  });
+  // タイトル画面：ビルド番号・プライバシーポリシー・（EU などで必要なときだけ）広告の設定
+  if (window.APP_VERSION && window.APP_VERSION !== 'dev') $('#build-info').textContent = window.APP_VERSION;
+  const syncPrivacyLink = () => { $('#privacy-link').href = t('privacyUrl'); };
+  syncPrivacyLink(); onLangChange.push(syncPrivacyLink);
+  Ads.initDone.then(() => { if (Ads.privacyOptionsRequired) $('#ad-privacy').hidden = false; });
+  $('#ad-privacy').addEventListener('click', () => Ads.showPrivacyOptions());
+  Ads.setBanner(true);   // タイトル画面ではバナーを出す（アプリのみ）
 
   // ---------- 結果のシェア ----------
   const SHARE_URL = 'https://techgym.jp/column/claude-code-game-pizzaiolo/';   // ゲームを紹介している記事
   let lastResult = { score: 0, catches: 0, perfects: 0 };
-  const shareText = () => `${t('shareText', lastResult)} #Pizzaiolo`;
+  const shareText = () => `${t('shareText', lastResult)}${lastResult.retries ? t('shareRetry', { n: lastResult.retries }) : ''} #Pizzaiolo`;
   function updateShare() {
     const text = shareText();
     $('#share-x').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(SHARE_URL)}`;
@@ -1786,6 +1895,11 @@
     }
   }
   $('#btn-share').addEventListener('click', async () => {
+    const nativeShare = plugin('Share');   // アプリでは Android の共有メニュー
+    if (nativeShare) {
+      try { await nativeShare.share({ title: 'Pizzaiolo', text: shareText(), url: SHARE_URL, dialogTitle: t('share') }); } catch { /* キャンセル */ }
+      return;
+    }
     if (navigator.share) {
       try { await navigator.share({ title: 'Pizzaiolo', text: shareText(), url: SHARE_URL }); return; }
       catch (e) { if (e && e.name === 'AbortError') return; }   // キャンセルは何もしない
@@ -1798,21 +1912,22 @@
   // 音の書き出しが終わるまで「はじめる」を押せないようにする
   let loadPct = 0;
   function syncStartButton() {
-    const b = $('#btn-start');
-    b.disabled = !audioReady; b.classList.toggle('loading', !audioReady);
-    b.textContent = audioReady ? t('start') : t('loading', { p: loadPct });
+    for (const b of [$('#btn-start'), $('#btn-howto-play')]) {
+      b.disabled = !audioReady; b.classList.toggle('loading', !audioReady);
+      b.textContent = audioReady ? t('start') : t('loading', { p: loadPct });
+    }
   }
   onAudioProgress.push((p) => { loadPct = p; syncStartButton(); if (audioReady && state === 'title' && Music.enabled && actx) Music.start(); });
   onLangChange.push(syncStartButton);
   syncStartButton();
   setTimeout(preloadAudio, 50);   // 画面を一度描いてから書き出し開始
-  $('#btn-retry').addEventListener('click', startGame);
-  $('#btn-home').addEventListener('click', toTitle);
-  $('#btn-quit').addEventListener('click', toTitle);
-  $('#btn-resume').addEventListener('click', togglePause);
-  $('#btn-pause').addEventListener('click', togglePause);
+  $('#btn-retry').addEventListener('click', () => withInterstitial(startGame));
+  $('#btn-home').addEventListener('click', () => withInterstitial(toTitle));
+  $('#btn-quit').addEventListener('click', () => withInterstitial(toTitle));
+  $('#btn-resume').addEventListener('click', () => withInterstitial(resumeGame));
+  $('#btn-pause').addEventListener('click', pauseGame);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && state === 'play') togglePause();
+    if (document.hidden && state === 'play') pauseGame();
     if (actx) { if (document.hidden) actx.suspend(); else actx.resume(); }
   });
   // BGM：最初に画面に触れたときから流す（ブラウザは操作前の再生を許さないため）
@@ -1831,6 +1946,7 @@
   onLangChange.push(syncMusicButtons, () => { $('#title-best').textContent = best ? t('best', { n: best }) : ''; });
   $('#title-best').textContent = best ? t('best', { n: best }) : '';
 
+  // @web-only-start（テスト・撮影用。アプリ用のビルドでは scripts/build-web.js が取り除く）
   function wavBase64(ch, sr) {
     const n = ch[0].length, buf = new ArrayBuffer(44 + n * 4), v = new DataView(buf);
     const w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
@@ -1856,4 +1972,5 @@
       return throwPlate(dx, dz, speedFor(Math.hypot(dx, dz), o.y));
     },
   };
+  // @web-only-end
 })();

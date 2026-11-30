@@ -1,0 +1,8 @@
+{
+  "appId": "jp.techgym.italia",
+  "appName": "Pizzaiolo",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#2a1610"
+  }
+}
