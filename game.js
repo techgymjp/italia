@@ -44,39 +44,158 @@
   };
   let best = store.get('pizzaiolo3d.best', 0);
 
-  // ---------- サウンド ----------
-  let actx = null;
+  // ---------- サウンド（効果音とBGMはすべて Web Audio で合成） ----------
+  let actx = null, bus = null;
   function audio() {
-    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch { actx = null; } }
+    if (!actx) {
+      try { actx = new (window.AudioContext || window.webkitAudioContext)(); bus = makeBus(actx, actx.destination); }
+      catch { actx = null; }
+    }
     if (actx && actx.state === 'suspended') actx.resume();
     return actx;
   }
-  function tone(freq, dur, type = 'sine', vol = 0.15, slide = 0) {
-    const a = audio(); if (!a) return;
-    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
-    o.type = type; o.frequency.setValueAtTime(freq, t);
-    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur);
+  function makeBus(a, out) {
+    const master = a.createGain(); master.gain.value = 0.9;
+    const comp = a.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 3;
+    master.connect(comp); comp.connect(out);
+    // 小さな店の響き（簡易リバーブ）
+    const len = Math.floor(a.sampleRate * 1.4), ir = a.createBuffer(2, len, a.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8); }
+    const rev = a.createConvolver(); rev.buffer = ir;
+    const revOut = a.createGain(); revOut.gain.value = 0.3; rev.connect(revOut); revOut.connect(master);
+    const send = (node, amt) => { const s = a.createGain(); s.gain.value = amt; node.connect(s); s.connect(rev); };
+    const sfx = a.createGain(); sfx.gain.value = 1; sfx.connect(master); send(sfx, 0.2);
+    const music = a.createGain(); music.gain.value = 0.55; music.connect(master); send(music, 0.35);
+    const nlen = a.sampleRate * 2, noise = a.createBuffer(1, nlen, a.sampleRate), nd = noise.getChannelData(0);
+    for (let i = 0; i < nlen; i++) nd[i] = Math.random() * 2 - 1;
+    return { master, sfx, music, noise };
   }
-  function noise(dur, vol = 0.25, freq = 800, type = 'lowpass') {
-    const a = audio(); if (!a) return;
-    const len = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
-    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
-    f.type = type; f.frequency.value = freq; g.gain.value = vol;
-    s.buffer = buf; s.connect(f).connect(g).connect(a.destination); s.start();
+  // 基本の音源：オシレーター
+  function osc(a, out, type, f, t, dur, vol, { attack = 0.004, slide = 0, detune = 0, lp = 0 } = {}) {
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); o.detune.value = detune;
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, f * slide), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    let node = o;
+    if (lp) { const fl = a.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = lp; o.connect(fl); node = fl; }
+    node.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
   }
-  const sfx = {
-    pizzaThrow: () => noise(0.35, 0.10, 1500),
-    plateThrow: () => noise(0.18, 0.12, 3000, 'bandpass'),
-    clack: () => { tone(1900, 0.05, 'triangle', 0.08); noise(0.08, 0.15, 4000, 'highpass'); },
-    crash: () => { noise(0.5, 0.5, 5000, 'highpass'); [2600, 3300, 4100].forEach((f, i) => setTimeout(() => tone(f, 0.12, 'triangle', 0.05), i * 40)); },
-    catch: (combo) => { const f = 520 * Math.pow(2, Math.min(combo, 12) / 12); tone(f, 0.12, 'triangle', 0.18); setTimeout(() => tone(f * 1.5, 0.16, 'triangle', 0.14), 70); },
-    perfect: () => { tone(880, 0.1, 'square', 0.07); setTimeout(() => tone(1320, 0.2, 'square', 0.07), 80); },
-    splat: () => { noise(0.45, 0.5, 500); tone(160, 0.5, 'sawtooth', 0.12, -100); },
-    level: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.15, 'triangle', 0.12), i * 90)),
+  // 基本の音源：フィルタ付きノイズ（周波数スイープ可）
+  function nz(a, out, buf, t, dur, vol, { type = 'bandpass', f = 1000, f2 = 0, q = 1, attack = 0.003 } = {}) {
+    const s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
+    s.buffer = buf; fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f, t);
+    if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(fl); fl.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + dur + 0.02);
+  }
+  const bell = (a, out, f, t, dur, vol) => { osc(a, out, 'sine', f, t, dur, vol); osc(a, out, 'sine', f * 2.01, t, dur * 0.5, vol * 0.35); osc(a, out, 'sine', f * 3.02, t, dur * 0.25, vol * 0.15); };
+  const midi = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+  // 効果音の定義（a=AudioContext, o=出力, n=ノイズ, t=時刻）
+  const SFX = {
+    // お皿を投げる：ヒュッ
+    plateThrow: (a, o, n, t) => { nz(a, o, n, t, 0.26, 0.5, { f: 700, f2: 3200, q: 2.5, attack: 0.07 }); nz(a, o, n, t + 0.05, 0.15, 0.15, { type: 'highpass', f: 6000 }); },
+    // 職人さんがピッツァを投げる：ふわっと生地が風を切る音
+    pizzaThrow: (a, o, n, t) => { osc(a, o, 'sine', 160, t, 0.09, 0.25, { slide: 0.5 }); nz(a, o, n, t + 0.03, 0.42, 0.32, { f: 350, f2: 1400, q: 1.5, attack: 0.12 }); },
+    // お皿がテーブルに着地：カチャッ（磁器）
+    clack: (a, o, n, t) => { [2093, 3322, 4980, 6230].forEach((f, i) => osc(a, o, 'sine', f * (0.98 + Math.random() * 0.04), t, 0.09 + i * 0.02, 0.09 / (i + 1))); nz(a, o, n, t, 0.04, 0.25, { type: 'highpass', f: 3000 }); osc(a, o, 'sine', 180, t, 0.06, 0.15); },
+    // キャッチ成功：ポフッ＋上がっていくチャイム（コンボで音程が上がる）
+    catch: (a, o, n, t, combo = 1) => {
+      osc(a, o, 'sine', 150, t, 0.14, 0.45, { slide: 0.5 }); nz(a, o, n, t, 0.12, 0.3, { type: 'lowpass', f: 600 });
+      const base = 72 + Math.min(combo - 1, 12);
+      [0, 4, 7, 12].forEach((iv, i) => bell(a, o, midi(base + iv), t + 0.06 + i * 0.07, 0.5, 0.12));
+    },
+    // ど真ん中：キラキラ
+    perfect: (a, o, n, t) => { [96, 100, 103, 108].forEach((m, i) => bell(a, o, midi(m), t + 0.3 + i * 0.05, 0.6, 0.06)); nz(a, o, n, t + 0.3, 0.5, 0.08, { type: 'highpass', f: 8000 }); },
+    // 失敗：ベチャッ（生地がテーブルに落ちる）
+    splat: (a, o, n, t) => { osc(a, o, 'sine', 110, t, 0.3, 0.6, { slide: 0.4 }); nz(a, o, n, t, 0.35, 0.7, { type: 'lowpass', f: 1400, f2: 180 }); nz(a, o, n, t + 0.02, 0.22, 0.35, { f: 1600, f2: 300, q: 4 }); },
+    // 失敗のトロンボーン：ワワワワ〜ン
+    miss: (a, o, n, t) => {
+      [55, 54, 53, 52].forEach((m, i) => {
+        const st = t + 0.35 + i * 0.32, dur = i === 3 ? 0.95 : 0.3;
+        const s = a.createOscillator(), fl = a.createBiquadFilter(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+        s.type = 'sawtooth'; s.frequency.value = midi(m);
+        lfo.frequency.value = i === 3 ? 6 : 0; lg.gain.value = midi(m) * 0.025; lfo.connect(lg); lg.connect(s.frequency);
+        fl.type = 'lowpass'; fl.frequency.setValueAtTime(500, st); fl.frequency.linearRampToValueAtTime(1300, st + 0.06); fl.frequency.linearRampToValueAtTime(700, st + dur);
+        g.gain.setValueAtTime(0.0001, st); g.gain.linearRampToValueAtTime(0.16, st + 0.04); g.gain.setValueAtTime(0.16, st + dur - 0.06); g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+        s.connect(fl); fl.connect(g); g.connect(o); s.start(st); lfo.start(st); s.stop(st + dur + 0.02); lfo.stop(st + dur + 0.02);
+      });
+    },
+    // お皿が床で割れる：ガシャン
+    crash: (a, o, n, t) => { nz(a, o, n, t, 0.45, 0.6, { type: 'highpass', f: 2500 }); for (let i = 0; i < 9; i++) osc(a, o, 'sine', 2500 + Math.random() * 5000, t + Math.random() * 0.12, 0.08 + Math.random() * 0.15, 0.06); osc(a, o, 'sine', 140, t, 0.1, 0.25, { slide: 0.6 }); },
+    // レベルアップ：短いファンファーレ
+    level: (a, o, n, t) => { [72, 76, 79, 84].forEach((m, i) => { osc(a, o, 'sawtooth', midi(m), t + i * 0.09, 0.22, 0.05, { lp: 2400, detune: -8 }); osc(a, o, 'sawtooth', midi(m), t + i * 0.09, 0.22, 0.05, { lp: 2400, detune: 8 }); }); },
   };
+  const sfx = new Proxy({}, { get: (_, name) => (arg) => { const a = audio(); if (a && SFX[name]) SFX[name](a, bus.sfx, a.currentTime + 0.005, bus.noise, arg); } });
+  // 引数の並びを (a, o, n, t, arg) にそろえる
+  Object.keys(SFX).forEach((k) => { const f = SFX[k]; SFX[k] = (a, o, t, n, arg) => f(a, o, n, t, arg); });
+
+  // ---------- BGM：オリジナルのタランテッラ（6/8拍子） ----------
+  const Music = (() => {
+    const BPM = 112;                             // 付点4分音符 = 112
+    const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+    const hz = (n) => { const m = /^([A-G])(#|b)?(\d)$/.exec(n); return midi((+m[3] + 1) * 12 + NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0)); };
+    // 1小節 = 8分音符6つ。'-' は前の音を伸ばす、'.' は休符
+    const A = ['E5 A5 A5 G#5 A5 B5', 'C6 B5 A5 E5 - -', 'D5 E5 F5 E5 D5 C5', 'B4 C5 D5 G#4 - -',
+      'B4 D5 F5 E5 D5 B4', 'G#4 B4 E5 D5 C5 B4', 'A4 C5 E5 A5 E5 C5', 'A4 - - . . E4'];
+    const B = ['G5 E5 C5 G5 E5 C5', 'E5 F5 G5 A5 G5 E5', 'F5 D5 B4 F5 D5 B4', 'D5 E5 F5 G5 F5 D5',
+      'B5 A5 G5 F5 E5 D5', 'G5 F5 E5 D5 C5 B4', 'C5 E5 G5 C6 G5 E5', 'G#5 B5 E6 D6 B5 G#5'];
+    const MEL = [...A, ...B, ...A].map((b) => b.split(' '));
+    const CHA = ['Am', 'Am', 'E7', 'E7', 'E7', 'E7', 'Am', 'Am'], CHB = ['C', 'C', 'G7', 'G7', 'G7', 'G7', 'C', 'E7'];
+    const CH = [...CHA, ...CHB, ...CHA];
+    const CHORD = {
+      Am: { bass: ['A2', 'E2'], tones: ['A3', 'C4', 'E4'] }, E7: { bass: ['E2', 'B1'], tones: ['G#3', 'D4', 'E4'] },
+      C: { bass: ['C3', 'G2'], tones: ['E3', 'G3', 'C4'] }, G7: { bass: ['G2', 'D2'], tones: ['F3', 'B3', 'D4'] },
+    };
+    const STEPS = MEL.length * 6;
+    // マンドリン：複弦のトレモロ
+    function mandolin(a, o, f, t, eighths, d, vol) {
+      const fl = a.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 3400; fl.Q.value = 1.5; fl.connect(o);
+      const picks = eighths * 2;
+      for (let k = 0; k < picks; k++) {
+        const tk = t + k * d / 2, v = vol * (k === 0 ? 1 : 0.55 + 0.15 * (k % 2)) * (k === picks - 1 && picks > 2 ? 0.7 : 1);
+        [-5, 5].forEach((cents) => osc(a, fl, 'sawtooth', f, tk, 0.17, v * 0.5, { attack: 0.002, detune: cents }));
+      }
+    }
+    // アコーディオン：ミュゼット調律（少しずらした2枚のリード）
+    function accordion(a, o, freqs, t, dur, vol) {
+      const fl = a.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 1700; fl.connect(o);
+      const g = a.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.setValueAtTime(vol, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); g.connect(fl);
+      freqs.forEach((f) => [-11, 0, 11].forEach((c) => { const s = a.createOscillator(); s.type = c ? 'sawtooth' : 'square'; s.frequency.value = f; s.detune.value = c; const sg = a.createGain(); sg.gain.value = c ? 0.5 : 0.25; s.connect(sg); sg.connect(g); s.start(t); s.stop(t + dur + 0.02); }));
+    }
+    // ウッドベース
+    function bass(a, o, f, t, vol) { osc(a, o, 'triangle', f, t, 0.42, vol, { attack: 0.006 }); osc(a, o, 'sine', f, t, 0.5, vol * 0.7, { attack: 0.006 }); osc(a, o, 'sine', f * 2, t, 0.08, vol * 0.25); }
+    // タンバリン
+    function tamb(a, o, n, t, accent) { nz(a, o, n, t, accent ? 0.16 : 0.07, accent ? 0.22 : 0.09, { type: 'highpass', f: 7000 }); if (accent) nz(a, o, n, t, 0.25, 0.08, { f: 9500, q: 3 }); }
+    function playStep(a, o, n, s, t, d) {
+      const bar = Math.floor(s / 6) % MEL.length, e = s % 6, ch = CHORD[CH[bar]], note = MEL[bar][e];
+      if (note !== '-' && note !== '.') { let len = 1; while (e + len < 6 && MEL[bar][e + len] === '-') len++; mandolin(a, o, hz(note), t, len, d, 0.14); }
+      if (e === 0 || e === 3) bass(a, o, hz(ch.bass[e ? 1 : 0]), t, 0.3);
+      else accordion(a, o, ch.tones.map(hz), t, d * 0.6, e === 1 || e === 4 ? 0.05 : 0.035);
+      tamb(a, o, n, t, e === 0 || e === 3);
+    }
+    let timer = null, next = 0, step = 0, tempo = 1, on = false;
+    let enabled = store.get('pizzaiolo.bgm', true);
+    const spb = () => 60 / (BPM * 3) / tempo;
+    function tick() { if (!actx) return; while (next < actx.currentTime + 0.25) { playStep(actx, bus.music, bus.noise, step, next, spb()); next += spb(); step = (step + 1) % STEPS; } }
+    return {
+      get enabled() { return enabled; },
+      start() { if (!enabled || on || !audio()) return; on = true; next = actx.currentTime + 0.08; tick(); timer = setInterval(tick, 30); },
+      stop() { on = false; clearInterval(timer); timer = null; },
+      restart() { this.stop(); step = 0; this.start(); },
+      setTempo(x) { tempo = x; },
+      volume(v, time = 0.4) { if (bus) bus.music.gain.setTargetAtTime(v, actx.currentTime, time); },
+      toggle() { enabled = !enabled; store.set('pizzaiolo.bgm', enabled); if (enabled) this.start(); else this.stop(); return enabled; },
+      // オフライン書き出し（試聴・テスト用）
+      render(seconds, sfxDemo = false) {
+        const sr = 44100, oc = new OfflineAudioContext(2, sr * seconds, sr), b = makeBus(oc, oc.destination);
+        const d = 60 / (BPM * 3); let t = 0.05;
+        if (!sfxDemo) { for (let s = 0; t < seconds - 0.3; s++) { playStep(oc, b.music, b.noise, s % STEPS, t, d); t += d; } }
+        else { [['plateThrow', 0.2], ['clack', 0.85], ['pizzaThrow', 1.7], ['catch', 2.6, 1], ['catch', 3.6, 6], ['perfect', 3.6], ['crash', 5.0], ['splat', 6.2], ['miss', 6.2], ['level', 8.8]].forEach(([k, at, arg]) => SFX[k](oc, b.sfx, at, b.noise, arg)); }
+        return oc.startRendering();
+      },
+    };
+  })();
 
   // ---------- レンダラー ----------
   const canvas = $('#game');
@@ -1099,14 +1218,14 @@
       for (let i = 0; i < 6; i++) spawnSprite(steamTex, bestPlate.pos.clone().add(new V3(rand(-0.1, 0.1), 0.04, rand(-0.1, 0.1))), { size: 0.07, vel: new V3(0, rand(0.25, 0.4), 0), life: 1.1, grow: 3, opacity: 0.55 });
       const newLevel = 1 + Math.floor(catches / 6);
       if (newLevel > level) {
-        level = newLevel; sfx.level();
+        level = newLevel; sfx.level(); Music.setTempo(1 + Math.min(level - 1, 8) * 0.045);   // だんだん速くなるタランテッラ
         texts.push({ screen: true, x: 0.5, y: 0.32, text: `LEVEL ${level}`, color: '#ffd23f', life: 1.6, size: 40 });
         say(level >= 6 ? 'Velocissimo!' : 'Più veloce!', 1.4);
       }
       updateHud();
     } else {
       // 落下 → ゲームオーバー
-      combo = 0; sfx.splat(); shake = 0.6;
+      combo = 0; sfx.splat(); sfx.miss(); Music.volume(0.15, 0.2); shake = 0.6;
       p.mesh.position.set(p.target.x, TABLE_TOP + 0.004, p.target.z);
       p.mesh.rotation.set(rand(-0.06, 0.06), p.mesh.rotation.y, rand(-0.06, 0.06));
       p.mesh.scale.set(1.04, 0.6, 1.04);
@@ -1332,12 +1451,13 @@
   }
   function startGame() {
     audio(); reset();
+    Music.setTempo(1); Music.volume(0.55, 0.1); Music.restart();
     state = 'play'; handPlate.visible = true;
     ['#screen-title', '#screen-over', '#screen-pause'].forEach((id) => show(id, false));
     $('#hud').classList.remove('hidden');
   }
   function gameOver() {
-    state = 'over';
+    state = 'over'; Music.setTempo(0.9); Music.volume(0.3, 0.8);
     const isBest = score > best;
     if (isBest) { best = score; store.set('pizzaiolo3d.best', best); }
     $('#over-score').textContent = score;
@@ -1349,11 +1469,12 @@
     show('#screen-over', true);
   }
   function togglePause() {
-    if (state === 'play') { state = 'paused'; pointerActive = false; show('#screen-pause', true); }
-    else if (state === 'paused') { state = 'play'; show('#screen-pause', false); }
+    if (state === 'play') { state = 'paused'; pointerActive = false; show('#screen-pause', true); Music.stop(); }
+    else if (state === 'paused') { state = 'play'; show('#screen-pause', false); Music.start(); }
   }
   function toTitle() {
     state = 'title'; clearWorld(); chef.mood = 'happy'; chef.sayT = 0;
+    Music.setTempo(1); Music.volume(0.55, 0.3); Music.start();
     ['#screen-over', '#screen-pause'].forEach((id) => show(id, false));
     $('#hud').classList.add('hidden');
     $('#title-best').textContent = best ? `ベストスコア：${best}` : '';
@@ -1365,15 +1486,42 @@
   $('#btn-quit').addEventListener('click', toTitle);
   $('#btn-resume').addEventListener('click', togglePause);
   $('#btn-pause').addEventListener('click', togglePause);
-  document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && state === 'play') togglePause();
+    if (actx) { if (document.hidden) actx.suspend(); else actx.resume(); }
+  });
+  // BGM：最初に画面に触れたときから流す（ブラウザは操作前の再生を許さないため）
+  const firstGesture = () => { if (state !== 'paused') Music.start(); window.removeEventListener('pointerdown', firstGesture); window.removeEventListener('keydown', firstGesture); };
+  window.addEventListener('pointerdown', firstGesture); window.addEventListener('keydown', firstGesture);
+  function syncMusicButtons() {
+    const on = Music.enabled;
+    $('#btn-music').textContent = on ? '🎵' : '🔇';
+    $('#btn-music').setAttribute('aria-label', on ? 'BGMをオフにする' : 'BGMをオンにする');
+    $('#btn-music-title').textContent = on ? '🎵 BGM オン' : '🔇 BGM オフ';
+  }
+  const toggleMusic = (e) => { e.stopPropagation(); audio(); Music.toggle(); if (Music.enabled && state === 'paused') Music.stop(); syncMusicButtons(); };
+  $('#btn-music').addEventListener('click', toggleMusic);
+  $('#btn-music-title').addEventListener('click', toggleMusic);
+  syncMusicButtons();
   $('#title-best').textContent = best ? `ベストスコア：${best}` : '';
+
+  function wavBase64(ch, sr) {
+    const n = ch[0].length, buf = new ArrayBuffer(44 + n * 4), v = new DataView(buf);
+    const w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 4, true);
+    for (let i = 0, o = 44; i < n; i++) for (let c = 0; c < 2; c++, o += 2) v.setInt16(o, Math.max(-1, Math.min(1, ch[c][i])) * 32767, true);
+    let bin = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
 
   // テスト・デバッグ用
   window.__pizzaiolo = {
     get state() { return state; }, get score() { return score; }, get level() { return level; },
     set noRender(v) { noRender = v; }, set freeze(v) { freeze = v; },
     get pizzas() { return pizzas; }, get lastFlick() { return lastFlick; }, get plates() { return plates; },
-    throwPlate, camera, scene, makePizza, makePlate,
+    throwPlate, camera, scene, makePizza, makePlate, Music,
+    async renderAudio(seconds, sfxDemo) { const buf = await Music.render(seconds, sfxDemo); const ch = [buf.getChannelData(0), buf.getChannelData(1)]; let peak = 0; for (const c of ch) for (let i = 0; i < c.length; i += 7) peak = Math.max(peak, Math.abs(c[i])); return { peak, wav: wavBase64(ch, buf.sampleRate) }; },
     step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) update(dt); },
     setCam(px, py, pz, lx, ly, lz) { camBase.set(px, py, pz); camera.position.copy(camBase); camera.lookAt(lx, ly, lz); },
     // 目標地点に止まる速度を数値的に求めて投げる（自動テスト用）
