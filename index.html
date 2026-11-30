@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Pizzaiolo</title>
+<meta name="description" content="窯から飛んでくる焼きたてピッツァを、お皿を滑らせてキャッチするゲーム">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playball&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="hud hidden">
+    <div class="hud-box"><span class="lbl">SCORE</span><span id="hud-score">0</span></div>
+    <div class="hud-box"><span class="lbl">LEVEL</span><span id="hud-level">1</span></div>
+    <div class="hud-box"><span class="lbl">BEST</span><span id="hud-best">0</span></div>
+    <button id="btn-pause" class="icon-btn" aria-label="一時停止">⏸</button>
+  </div>
+
+  <section id="screen-title" class="overlay show">
+    <div class="card">
+      <div class="flag"><i></i><i></i><i></i></div>
+      <h1 class="logo">Pizzaiolo</h1>
+      <p class="sub">焼きたてピッツァが、窯から飛んでくる！</p>
+      <ul class="howto">
+        <li>🍕 職人さんがピッツァをテーブルへ投げてきます</li>
+        <li>🎯 影と着地マークを見て、着地点を読もう</li>
+        <li>🍽 お皿をドラッグ（またはフリック）で滑らせてキャッチ</li>
+        <li>💥 1枚でも落としたら <b>ゲームオーバー</b></li>
+      </ul>
+      <p class="keys">キーボード：矢印キー / WASD でも操作できます</p>
+      <button id="btn-start" class="btn">Andiamo! はじめる</button>
+      <p id="title-best" class="best"></p>
+    </div>
+  </section>
+
+  <section id="screen-pause" class="overlay">
+    <div class="card">
+      <h1 class="logo small">Pausa</h1>
+      <button id="btn-resume" class="btn">再開する</button>
+      <button id="btn-quit" class="btn ghost">タイトルへ</button>
+    </div>
+  </section>
+
+  <section id="screen-over" class="overlay">
+    <div class="card">
+      <h1 class="logo small">Mamma mia!</h1>
+      <p class="sub">ピッツァが落ちてしまった…</p>
+      <div class="result">
+        <div><span class="lbl">SCORE</span><b id="over-score">0</b></div>
+        <div><span class="lbl">キャッチ</span><b id="over-catches">0</b></div>
+        <div><span class="lbl">ど真ん中</span><b id="over-perfect">0</b></div>
+        <div><span class="lbl">最大コンボ</span><b id="over-combo">0</b></div>
+      </div>
+      <p id="over-best" class="best"></p>
+      <button id="btn-retry" class="btn">もう一度</button>
+      <button id="btn-home" class="btn ghost">タイトルへ</button>
+    </div>
+  </section>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
