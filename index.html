@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Pizzaiolo</title>
-<meta name="description" content="窯から飛んでくる焼きたてピッツァを、お皿を滑らせてキャッチするゲーム">
+<meta name="description" content="窯から飛んでくる焼きたてピッツァを、お皿を投げて滑らせてキャッチする3Dゲーム">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playball&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
@@ -13,6 +13,8 @@
 <body>
 <div id="stage">
   <canvas id="game"></canvas>
+  <canvas id="fx"></canvas>
+  <div id="power" class="power" aria-hidden="true"><div class="power-bar"><div id="power-fill"></div></div><div id="power-aim" class="power-aim"></div></div>
 
   <div id="hud" class="hud hidden">
     <div class="hud-box"><span class="lbl">SCORE</span><span id="hud-score">0</span></div>
@@ -27,12 +29,12 @@
       <h1 class="logo">Pizzaiolo</h1>
       <p class="sub">焼きたてピッツァが、窯から飛んでくる！</p>
       <ul class="howto">
-        <li>🍕 職人さんがピッツァをテーブルへ投げてきます</li>
-        <li>🎯 影と着地マークを見て、着地点を読もう</li>
-        <li>🍽 お皿をドラッグ（またはフリック）で滑らせてキャッチ</li>
+        <li>🔥 奥の窯から、職人さんが焼きたてピッツァを投げてきます</li>
+        <li>🎯 テーブルに出る着地マークと影で、落ちる場所を読もう</li>
+        <li>🍽 画面を上へ<b>フリック</b>してお皿を投げ、テーブルの上を滑らせて着地点へ</li>
         <li>💥 1枚でも落としたら <b>ゲームオーバー</b></li>
       </ul>
-      <p class="keys">キーボード：矢印キー / WASD でも操作できます</p>
+      <p class="keys">フリックの向き＝方向、速さ＝距離。キーボードは ←→ で狙い、スペース長押しで力をためて離す</p>
       <button id="btn-start" class="btn">Andiamo! はじめる</button>
       <p id="title-best" class="best"></p>
     </div>
@@ -62,6 +64,7 @@
     </div>
   </section>
 </div>
+<script src="vendor/three.min.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
