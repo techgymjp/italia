@@ -96,11 +96,11 @@
   const PLATE_LOFT = 0.5;            // 投げ上げの角度（縦速度 / 水平速度）
   const PLATE_KEEP = 0.12;           // 着地後に残る水平速度の割合
   const TABLES = [                   // cx, cz, w(幅x), d(奥行z)
-    { x: -0.85, z: -0.3, w: 1.0, d: 0.75 },
-    { x: 0.85, z: -0.3, w: 1.0, d: 0.75 },
-    { x: 0.0, z: -1.9, w: 1.2, d: 0.75 },
-    { x: -0.85, z: -3.5, w: 1.0, d: 0.75 },
-    { x: 0.85, z: -3.5, w: 1.0, d: 0.75 },
+    { x: -0.85, z: 0.2, w: 1.0, d: 0.75 },
+    { x: 0.85, z: 0.2, w: 1.0, d: 0.75 },
+    { x: 0.0, z: -1.1, w: 1.2, d: 0.75 },
+    { x: -0.85, z: -2.4, w: 1.0, d: 0.75 },
+    { x: 0.85, z: -2.4, w: 1.0, d: 0.75 },
   ];
   const CLOTH_OVER = 0.04;           // クロスのはみ出し
   const ROOM = { x: 2.1, back: -7.0, front: 4.5, h: 3.3 };
@@ -291,7 +291,7 @@
   scene.background = new T3.Color(0x120a06);
   scene.fog = new T3.Fog(0x1a0f08, 9, 18);
   const camera = new T3.PerspectiveCamera(55, 1, 0.05, 40);
-  const LOOK = new V3(0, 0.8, -2.4), LOOK_TALL = new V3(0, 0.45, -2.2);
+  const LOOK = new V3(0, 0.8, -2.2), LOOK_TALL = new V3(0, 0.45, -1.9);
 
   // ---------- テクスチャ生成 ----------
   function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -946,7 +946,7 @@
 
   // ペンダントライト
   const lampLights = [];
-  [[-0.85, -0.3], [0.85, -0.3], [0, -1.9], [-0.85, -3.5], [0.85, -3.5]].forEach(([x, z], i) => {
+  TABLES.map((t) => [t.x, t.z]).forEach(([x, z], i) => {
     const cord = cyl(0.004, 0.004, 0.7, M.iron, 4); cord.castShadow = false; cord.position.set(x, ROOM.h - 0.35, z); scene.add(cord);
     const shade = new T3.Mesh(new T3.CylinderGeometry(0.05, 0.2, 0.16, 32, 1, true), M.lampShade); shade.position.set(x, ROOM.h - 0.75, z); scene.add(shade);
     const bulb = new T3.Mesh(new T3.SphereGeometry(0.045, 16, 12), M.bulb); bulb.position.set(x, ROOM.h - 0.8, z); scene.add(bulb);
@@ -1161,7 +1161,7 @@
     let lo = 0.5, hi = 12; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (travel(m) < D) lo = m; else hi = m; }
     return (lo + hi) / 2;
   }
-  const REF_Z = 1.7;   // フリックの強さはこの位置からの距離に対応させる（画面の形で手の位置が変わっても同じ感覚）
+  const REF_Z = 2.0;   // フリックの強さはこの位置からの距離に対応させる（画面の形で手の位置が変わっても同じ感覚）
 
   // お皿：手元から投げる
   function throwPlate(dirX, dirZ, speed) {
@@ -1413,7 +1413,7 @@
     const h = canvas.getBoundingClientRect().height || window.innerHeight;
     const f = Math.hypot(dx, dy) / h / dt;              // 画面の高さ／秒
     const ang = clamp(Math.atan2(dx, -dy), -1.0, 1.0);
-    const a = ang * 0.85, dist = clamp(0.6 + 1.6 * f, 0.8, 7.5) + Math.max(0, handPlate.position.z - REF_Z) / Math.cos(a);
+    const a = ang * 0.85, dist = clamp(0.5 + 1.3 * f, 0.7, 6.5) + Math.max(0, handPlate.position.z - REF_Z) / Math.cos(a);
     const speed = speedFor(dist, handPlate.position.y);
     lastFlick = { dx, dy, dt, f: +f.toFixed(2), dist: +dist.toFixed(2), speed: +speed.toFixed(2) };
     throwPlate(Math.sin(a), -Math.cos(a), speed);
@@ -1434,7 +1434,7 @@
   });
   window.addEventListener('keyup', (e) => {
     const k = e.key.toLowerCase(); keys.delete(k);
-    if (k === ' ' && charge >= 0 && state === 'play') { throwPlate(Math.sin(aim), -Math.cos(aim), speedFor(1 + chargeLevel() * 5.5 + Math.max(0, handPlate.position.z - REF_Z), handPlate.position.y)); charge = -1; }
+    if (k === ' ' && charge >= 0 && state === 'play') { throwPlate(Math.sin(aim), -Math.cos(aim), speedFor(0.8 + chargeLevel() * 4.4 + Math.max(0, handPlate.position.z - REF_Z), handPlate.position.y)); charge = -1; }
   });
   const chargeLevel = () => 1 - Math.abs(1 - (charge % 2));   // 0→1→0 と往復
   function updateKeyboard(dt) {
@@ -1458,9 +1458,9 @@
     const aspect = vw / vh;
     camera.aspect = aspect;
     const back = clamp((1.15 - aspect) * 0.8, 0, 0.6);   // 縦長画面では少し下がって全体を入れる
-    camera.position.set(0, 1.68 + back * 0.85, 2.55 + back);
+    camera.position.set(0, 1.68 + back * 0.85, 2.85 + back);
     camera.lookAt(aspect < 1 ? LOOK_TALL : LOOK);
-    const halfW = aspect < 1 ? 1.22 : 1.5, dist = camera.position.z + 0.3;
+    const halfW = aspect < 1 ? 1.22 : 1.5, dist = camera.position.z - TABLES[0].z;
     const hFov = 2 * Math.atan(halfW / dist);
     const vFov = 2 * Math.atan(Math.tan(hFov / 2) / aspect) * 180 / Math.PI;
     camera.fov = clamp(Math.max(48, vFov), 48, 80);
