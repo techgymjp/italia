@@ -16,8 +16,8 @@
       how2: '🎯 テーブルに出る着地マークと影で、落ちる場所を読もう',
       how3: '🍽 画面を上へ<b>フリック</b>してお皿を投げ、テーブルの上を滑らせて着地点へ',
       how4: '💥 1枚でも落としたら <b>ゲームオーバー</b>',
-      keys: 'フリックの向き＝方向、速さ＝距離。キーボードは ←→ で狙い、スペース長押しで力をためて離す',
-      start: 'Andiamo! はじめる', resume: '再開する', toTitle: 'タイトルへ', retry: 'もう一度',
+      keys: '指を動かした長さ＝距離、向き＝方向。動かしている間は止まる位置に青い印が出ます。キーボードは ←→ で狙い、スペース長押しで力をためて離す',
+      loading: '音を準備中… {p}%', start: 'Andiamo! はじめる', resume: '再開する', toTitle: 'タイトルへ', retry: 'もう一度',
       overSub: 'ピッツァが落ちてしまった…', catches: 'キャッチ', perfects: 'ど真ん中', maxCombo: '最大コンボ',
       best: 'ベストスコア：{n}', newBest: '🎉 ベストスコア更新！', crash: 'ガシャン！', pause: '一時停止',
       bgmOn: '🎵 BGM オン', bgmOff: '🔇 BGM オフ', bgmAriaOn: 'BGMをオフにする', bgmAriaOff: 'BGMをオンにする',
@@ -30,8 +30,8 @@
       how2: '🎯 Read the landing mark and the shadow to see where each one will land',
       how3: '🍽 <b>Flick</b> up to throw a plate and slide it across the table to the landing spot',
       how4: '💥 Drop a single pizza and it’s <b>game over</b>',
-      keys: 'Flick direction sets the aim, flick speed sets the distance. Keyboard: ← → to aim, hold Space to charge, release to throw.',
-      start: 'Andiamo! Start', resume: 'Resume', toTitle: 'Back to title', retry: 'Play again',
+      keys: 'How far you swipe sets the distance, the direction sets the aim. A blue mark shows where the plate will stop. Keyboard: ← → to aim, hold Space to charge, release to throw.',
+      loading: 'Preparing sound… {p}%', start: 'Andiamo! Start', resume: 'Resume', toTitle: 'Back to title', retry: 'Play again',
       overSub: 'A pizza hit the table…', catches: 'Catches', perfects: 'Perfect', maxCombo: 'Best combo',
       best: 'Best score: {n}', newBest: '🎉 New best score!', crash: 'Crash!', pause: 'Pause',
       bgmOn: '🎵 Music on', bgmOff: '🔇 Music off', bgmAriaOn: 'Turn music off', bgmAriaOff: 'Turn music on',
@@ -44,8 +44,8 @@
       how2: '🎯 Guarda il segno e l’ombra sul tavolo per capire dove atterrerà',
       how3: '🍽 Fai uno <b>swipe</b> verso l’alto per lanciare un piatto e farlo scivolare sul tavolo fino al punto giusto',
       how4: '💥 Se ne cade anche una sola, è <b>game over</b>',
-      keys: 'La direzione dello swipe decide la mira, la velocità la distanza. Tastiera: ← → per mirare, tieni premuto Spazio per caricare e rilascia per lanciare.',
-      start: 'Andiamo! Si comincia', resume: 'Riprendi', toTitle: 'Torna al menu', retry: 'Ancora una volta',
+      keys: 'La lunghezza dello swipe decide la distanza, la direzione la mira. Un segno blu mostra dove si fermerà il piatto. Tastiera: ← → per mirare, tieni premuto Spazio per caricare e rilascia per lanciare.',
+      loading: 'Preparo l’audio… {p}%', start: 'Andiamo! Si comincia', resume: 'Riprendi', toTitle: 'Torna al menu', retry: 'Ancora una volta',
       overSub: 'Una pizza è caduta sul tavolo…', catches: 'Prese', perfects: 'Perfette', maxCombo: 'Combo massima',
       best: 'Record: {n}', newBest: '🎉 Nuovo record!', crash: 'Crac!', pause: 'Pausa',
       bgmOn: '🎵 Musica sì', bgmOff: '🔇 Musica no', bgmAriaOn: 'Disattiva la musica', bgmAriaOff: 'Attiva la musica',
@@ -86,21 +86,22 @@
 
   // ---------- 定数 ----------
   const TABLE_TOP = 0.766;           // テーブルクロス上面の高さ
-  const PLATE_R = 0.16;              // お皿の半径（直径32cm）
+  const PLATE_SCALE = 1.25;
+  const PLATE_R = 0.16 * PLATE_SCALE; // お皿の半径（直径40cm）
   const PIZZA_R = 0.156;             // ピッツァの半径（直径31cm、ナポリ風）
-  const CATCH_R = 0.17;              // お皿の中心とピッツァの着地点がこれ以内ならキャッチ
-  const PERFECT_R = 0.05;
+  const CATCH_R = 0.21;              // お皿の中心とピッツァの着地点がこれ以内ならキャッチ
+  const PERFECT_R = 0.06;
   const GRAV = 9.8;
   const SLIDE_DECEL = 2.4;           // テーブルクロス上の減速度 m/s²
   const MAX_PLATES = 3;
   const PLATE_LOFT = 0.5;            // 投げ上げの角度（縦速度 / 水平速度）
   const PLATE_KEEP = 0.12;           // 着地後に残る水平速度の割合
   const TABLES = [                   // cx, cz, w(幅x), d(奥行z)
-    { x: -0.85, z: 0.2, w: 1.0, d: 0.75 },
-    { x: 0.85, z: 0.2, w: 1.0, d: 0.75 },
-    { x: 0.0, z: -1.1, w: 1.2, d: 0.75 },
-    { x: -0.85, z: -2.4, w: 1.0, d: 0.75 },
-    { x: 0.85, z: -2.4, w: 1.0, d: 0.75 },
+    { x: -0.78, z: 0.6, w: 0.95, d: 0.75 },
+    { x: 0.78, z: 0.6, w: 0.95, d: 0.75 },
+    { x: 0.0, z: -0.35, w: 1.1, d: 0.75 },
+    { x: -0.78, z: -1.3, w: 0.95, d: 0.75 },
+    { x: 0.78, z: -1.3, w: 0.95, d: 0.75 },
   ];
   const CLOTH_OVER = 0.04;           // クロスのはみ出し
   const ROOM = { x: 2.1, back: -7.0, front: 4.5, h: 3.3 };
@@ -121,16 +122,23 @@
   let actx = null, bus = null;
   function audio() {
     if (!actx) {
-      try { actx = new (window.AudioContext || window.webkitAudioContext)(); bus = makeBus(actx, actx.destination); }
+      try { actx = new (window.AudioContext || window.webkitAudioContext)(); bus = makeBus(actx, actx.destination, false); }
       catch { actx = null; }
     }
     if (actx && actx.state === 'suspended') actx.resume();
     return actx;
   }
-  function makeBus(a, out) {
+  function makeBus(a, out, withReverb = true) {
     const master = a.createGain(); master.gain.value = 0.9;
     const comp = a.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 3;
     master.connect(comp); comp.connect(out);
+    if (!withReverb) {
+      const sfx = a.createGain(); sfx.connect(master);
+      const music = a.createGain(); music.gain.value = 0.55; music.connect(master);
+      const nlen = a.sampleRate, noise = a.createBuffer(1, nlen, a.sampleRate), nd = noise.getChannelData(0);
+      for (let i = 0; i < nlen; i++) nd[i] = Math.random() * 2 - 1;
+      return { master, sfx, music, noise };
+    }
     // 小さな店の響き（簡易リバーブ）
     const len = Math.floor(a.sampleRate * 1.4), ir = a.createBuffer(2, len, a.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8); }
@@ -199,7 +207,14 @@
     // レベルアップ：短いファンファーレ
     level: (a, o, n, t) => { [72, 76, 79, 84].forEach((m, i) => { osc(a, o, 'sawtooth', midi(m), t + i * 0.09, 0.22, 0.05, { lp: 2400, detune: -8 }); osc(a, o, 'sawtooth', midi(m), t + i * 0.09, 0.22, 0.05, { lp: 2400, detune: 8 }); }); },
   };
-  const sfx = new Proxy({}, { get: (_, name) => (arg) => { const a = audio(); if (a && SFX[name]) SFX[name](a, bus.sfx, a.currentTime + 0.005, bus.noise, arg); } });
+  // 効果音は読み込み時に書き出したバッファを鳴らすだけ（プレイ中に合成しないので途切れない）
+  const sfxBuf = {};
+  const sfx = new Proxy({}, { get: (_, name) => (arg) => {
+    const a = audio(); if (!a) return;
+    const buf = sfxBuf[name === 'catch' ? `catch${clamp(arg | 0 || 1, 1, 13)}` : name];
+    if (buf) { const src = a.createBufferSource(); src.buffer = buf; src.connect(bus.sfx); src.start(); }
+    else if (SFX[name]) SFX[name](a, bus.sfx, a.currentTime + 0.005, bus.noise, arg);   // 読み込み前の予備
+  } });
   // 引数の並びを (a, o, n, t, arg) にそろえる
   Object.keys(SFX).forEach((k) => { const f = SFX[k]; SFX[k] = (a, o, t, n, arg) => f(a, o, n, t, arg); });
 
@@ -213,9 +228,9 @@
       'B4 D5 F5 E5 D5 B4', 'G#4 B4 E5 D5 C5 B4', 'A4 C5 E5 A5 E5 C5', 'A4 - - . . E4'];
     const B = ['G5 E5 C5 G5 E5 C5', 'E5 F5 G5 A5 G5 E5', 'F5 D5 B4 F5 D5 B4', 'D5 E5 F5 G5 F5 D5',
       'B5 A5 G5 F5 E5 D5', 'G5 F5 E5 D5 C5 B4', 'C5 E5 G5 C6 G5 E5', 'G#5 B5 E6 D6 B5 G#5'];
-    const MEL = [...A, ...B, ...A].map((b) => b.split(' '));
+    const MEL = [...A, ...B].map((b) => b.split(' '));   // A → B を繰り返す（約17秒のループ）
     const CHA = ['Am', 'Am', 'E7', 'E7', 'E7', 'E7', 'Am', 'Am'], CHB = ['C', 'C', 'G7', 'G7', 'G7', 'G7', 'C', 'E7'];
-    const CH = [...CHA, ...CHB, ...CHA];
+    const CH = [...CHA, ...CHB];
     const CHORD = {
       Am: { bass: ['A2', 'E2'], tones: ['A3', 'C4', 'E4'] }, E7: { bass: ['E2', 'B1'], tones: ['G#3', 'D4', 'E4'] },
       C: { bass: ['C3', 'G2'], tones: ['E3', 'G3', 'C4'] }, G7: { bass: ['G2', 'D2'], tones: ['F3', 'B3', 'D4'] },
@@ -227,14 +242,14 @@
       const picks = eighths * 2;
       for (let k = 0; k < picks; k++) {
         const tk = t + k * d / 2, v = vol * (k === 0 ? 1 : 0.55 + 0.15 * (k % 2)) * (k === picks - 1 && picks > 2 ? 0.7 : 1);
-        [-5, 5].forEach((cents) => osc(a, fl, 'sawtooth', f, tk, 0.17, v * 0.5, { attack: 0.002, detune: cents }));
+        osc(a, fl, 'sawtooth', f, tk, 0.17, v * 0.72, { attack: 0.002, detune: k % 2 ? 6 : -6 });   // 複弦の揺らぎを交互のデチューンで
       }
     }
     // アコーディオン：ミュゼット調律（少しずらした2枚のリード）
     function accordion(a, o, freqs, t, dur, vol) {
       const fl = a.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 1700; fl.connect(o);
-      const g = a.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.setValueAtTime(vol, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); g.connect(fl);
-      freqs.forEach((f) => [-11, 0, 11].forEach((c) => { const s = a.createOscillator(); s.type = c ? 'sawtooth' : 'square'; s.frequency.value = f; s.detune.value = c; const sg = a.createGain(); sg.gain.value = c ? 0.5 : 0.25; s.connect(sg); sg.connect(g); s.start(t); s.stop(t + dur + 0.02); }));
+      const g = a.createGain(), v2 = vol * 0.6; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v2, t + 0.012); g.gain.setValueAtTime(v2, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); g.connect(fl);
+      freqs.forEach((f) => [-11, 11].forEach((c) => { const s = a.createOscillator(); s.type = 'sawtooth'; s.frequency.value = f; s.detune.value = c; s.connect(g); s.start(t); s.stop(t + dur + 0.02); }));
     }
     // ウッドベース
     function bass(a, o, f, t, vol) { osc(a, o, 'triangle', f, t, 0.42, vol, { attack: 0.006 }); osc(a, o, 'sine', f, t, 0.5, vol * 0.7, { attack: 0.006 }); osc(a, o, 'sine', f * 2, t, 0.08, vol * 0.25); }
@@ -247,16 +262,52 @@
       else accordion(a, o, ch.tones.map(hz), t, d * 0.6, e === 1 || e === 4 ? 0.05 : 0.035);
       tamb(a, o, n, t, e === 0 || e === 3);
     }
-    let timer = null, next = 0, step = 0, tempo = 1, on = false;
+    // 速さ違いのループ（標準・少し速い・速い）を前もって書き出しておき、継ぎ目なくループ再生する
+    const TIERS = [1, 1.15, 1.3], loops = {};
     let enabled = store.get('pizzaiolo.bgm', true);
-    const spb = () => 60 / (BPM * 3) / tempo;
-    function tick() { if (!actx) return; while (next < actx.currentTime + 0.25) { playStep(actx, bus.music, bus.noise, step, next, spb()); next += spb(); step = (step + 1) % STEPS; } }
-    return {
+    let on = false, pending = false, tier = 1, src = null, srcGain = null, startedAt = 0, pausedFrac = 0;
+    async function renderLoop(tempo) {
+      const d = 60 / (BPM * 3) / tempo, L = STEPS * d, TAIL = 1.6;
+      const buf = await renderOffline(L + TAIL, 24000, (oc, b) => { for (let st = 0; st < STEPS; st++) playStep(oc, b.music, b.noise, st, st * d, d); });
+      // 最後の音の余韻をループの頭に重ねて、継ぎ目を消す
+      const n = Math.round(L * buf.sampleRate), out = makeAudioBuffer(2, n, buf.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const src = buf.getChannelData(ch), o = out.getChannelData(ch);
+        o.set(src.subarray(0, n));
+        for (let k = n; k < src.length && k - n < n; k++) o[k - n] += src[k];
+      }
+      loops[tempo] = out;
+      if (pending && tempo === tier) { pending = false; player.start(); }
+    }
+    const fraction = () => { if (!src) return pausedFrac; const dur = src.buffer.duration; return ((((actx.currentTime - startedAt) % dur) + dur) % dur) / dur; };
+    function play(frac, fade = 0) {
+      const buf = loops[tier], s0 = actx.createBufferSource(), g = actx.createGain(), off = frac * buf.duration;
+      s0.buffer = buf; s0.loop = true; s0.connect(g); g.connect(bus.music);
+      g.gain.setValueAtTime(fade ? 0.0001 : 1, actx.currentTime); if (fade) g.gain.exponentialRampToValueAtTime(1, actx.currentTime + fade);
+      s0.start(0, off); src = s0; srcGain = g; startedAt = actx.currentTime - off;
+    }
+    function stopSrc(fade = 0) {
+      if (!src) return;
+      if (fade) { srcGain.gain.setTargetAtTime(0.0001, actx.currentTime, fade / 3); src.stop(actx.currentTime + fade); } else src.stop();
+      src = null; srcGain = null;
+    }
+    const player = {
       get enabled() { return enabled; },
-      start() { if (!enabled || on || !audio()) return; on = true; next = actx.currentTime + 0.08; tick(); timer = setInterval(tick, 30); },
-      stop() { on = false; clearInterval(timer); timer = null; },
-      restart() { this.stop(); step = 0; this.start(); },
-      setTempo(x) { tempo = x; },
+      get ready() { return !!loops[1]; },
+      renderLoop,
+      start() {
+        if (!enabled || !audio() || on) return;   // audio() は毎回呼んで、止まっている音声を再開させる
+        if (!loops[tier]) { pending = true; return; }
+        on = true; play(pausedFrac);
+      },
+      stop() { if (on) { pausedFrac = fraction(); stopSrc(); } on = false; pending = false; },
+      restart() { this.stop(); pausedFrac = 0; this.start(); },
+      setTempo(x) {
+        const nt = x >= 1.25 ? 1.3 : x >= 1.1 ? 1.15 : 1;
+        if (nt === tier || !loops[nt]) return;           // まだ書き出し中なら今の速さのまま
+        const f = fraction(); tier = nt;
+        if (on) { stopSrc(0.35); play(f, 0.35); }
+      },
       volume(v, time = 0.4) { if (bus) bus.music.gain.setTargetAtTime(v, actx.currentTime, time); },
       toggle() { enabled = !enabled; store.set('pizzaiolo.bgm', enabled); if (enabled) this.start(); else this.stop(); return enabled; },
       // オフライン書き出し（試聴・テスト用）
@@ -268,7 +319,41 @@
         return oc.startRendering();
       },
     };
+    return player;
   })();
+
+  // ---------- 音の事前書き出し（ゲーム開始前に済ませる） ----------
+  const AUDIO_SR = 32000;
+  function makeAudioBuffer(ch, len, sr) {
+    try { return new AudioBuffer({ numberOfChannels: ch, length: len, sampleRate: sr }); }
+    catch { return new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(ch, 1, sr).createBuffer(ch, len, sr); }
+  }
+  function renderOffline(seconds, sr, draw) {
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const oc = new OAC(2, Math.ceil(sr * seconds), sr), b = makeBus(oc, oc.destination, true);
+    draw(oc, b);
+    return oc.startRendering();
+  }
+  let audioReady = false;
+  const onAudioProgress = [];
+  async function preloadAudio() {
+    const jobs = [['plateThrow', 0.7], ['pizzaThrow', 0.8], ['clack', 0.7], ['perfect', 1.7], ['splat', 1.3], ['miss', 2.8], ['crash', 1.2], ['level', 1.2]];
+    for (let c = 1; c <= 13; c++) jobs.push([`catch${c}`, 1.5, 'catch', c]);
+    const total = jobs.length + 8;   // BGM は重みを大きく
+    let done = 0;
+    const report = () => onAudioProgress.forEach((f) => f(Math.min(99, Math.round(done / total * 100))));
+    try {
+      report();
+      await Music.renderLoop(1); done += 8; report();
+      for (const [key, secs, name = key, arg] of jobs) {
+        sfxBuf[key] = await renderOffline(secs, AUDIO_SR, (oc, b) => SFX[name](oc, b.sfx, 0.01, b.noise, arg));
+        done++; report();
+      }
+    } catch (e) { /* 書き出しできない環境ではその場で合成する */ }
+    audioReady = true; onAudioProgress.forEach((f) => f(100));
+    // 速いテンポのBGMは裏で用意
+    try { await Music.renderLoop(1.15); await Music.renderLoop(1.3); } catch { /* noop */ }
+  }
 
   // ---------- レンダラー ----------
   const canvas = $('#game');
@@ -291,7 +376,7 @@
   scene.background = new T3.Color(0x120a06);
   scene.fog = new T3.Fog(0x1a0f08, 9, 18);
   const camera = new T3.PerspectiveCamera(55, 1, 0.05, 40);
-  const LOOK = new V3(0, 0.8, -2.2), LOOK_TALL = new V3(0, 0.45, -1.9);
+  const LOOK = new V3(0, 0.78, -2.0), LOOK_TALL = new V3(0, 0.5, -1.7);
 
   // ---------- テクスチャ生成 ----------
   function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -843,7 +928,7 @@
   // 部屋
   const floor = shadowy(new T3.Mesh(new T3.PlaneGeometry(ROOM.x * 2, ROOM.front - ROOM.back), M.floor), false, true);
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, (ROOM.front + ROOM.back) / 2); scene.add(floor);
-  const backWall = new T3.Mesh(new T3.PlaneGeometry(ROOM.x * 2, ROOM.h), std({ map: brickT.map, bumpMap: brickT.bump, bumpScale: 1.2, roughnessMap: brickT.rough, roughness: 1, envMapIntensity: 0.4 }));
+  const backWall = new T3.Mesh(new T3.PlaneGeometry(ROOM.x * 2, ROOM.h), std({ color: 0x7d6a60, map: brickT.map, bumpMap: brickT.bump, bumpScale: 1.2, roughnessMap: brickT.rough, roughness: 1, envMapIntensity: 0.4 }));
   [brickT.map, brickT.bump, brickT.rough].forEach((t) => { t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(ROOM.x, ROOM.h / 2); });
   backWall.position.set(0, ROOM.h / 2, ROOM.back); backWall.receiveShadow = true; scene.add(backWall);
   [-1, 1].forEach((s) => {
@@ -956,7 +1041,7 @@
   // ライティング
   scene.add(new T3.HemisphereLight(0xffe7cc, 0x3a2216, 0.45));
   const key = new T3.DirectionalLight(0xfff1df, 1.25);
-  key.position.set(0, 7, -1.6); key.target.position.set(0, 0, -1.6);
+  key.position.set(0, 7, -1.8); key.target.position.set(0, 0, -1.8);
   key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
   Object.assign(key.shadow.camera, { left: -2.4, right: 2.4, top: 5.8, bottom: -5.8, near: 1, far: 10 });
   key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
@@ -1024,7 +1109,7 @@
   // ---------- ピッツァのモデル ----------
   const VARIANTS = ['margherita', 'diavola', 'quattro', 'margherita'];
   const underMat = std({ map: undersideTexture(), roughness: 0.85 });
-  const PIZZA_SCALE = 1.12;   // 直径 約35cm（ナポリの大きめの一枚、お皿から少しはみ出す）
+  const PIZZA_SCALE = 1.5;    // 直径 約47cm（スマホでも見やすい大きめの一枚、お皿から少しはみ出す）
   // 生地の断面（中心 → 縁のコルニチョーネ → 外側の側面）
   const PROFILE = [[0, 0.0075], [0.06, 0.0078], [0.1, 0.0082], [0.113, 0.0095], [0.121, 0.015], [0.129, 0.024], [0.137, 0.03], [0.145, 0.031], [0.151, 0.027], [0.1555, 0.019], [0.157, 0.01]];
   const profileY = (r) => { for (let k = 1; k < PROFILE.length; k++) { const [r1, y1] = PROFILE[k], [r0, y0] = PROFILE[k - 1]; if (r <= r1) return lerp(y0, y1, (r - r0) / (r1 - r0)); } return 0.01; };
@@ -1081,17 +1166,21 @@
       map: t.map, bumpMap: t.bump, bumpScale: 0.06, roughnessMap: t.rough, roughness: 1,
       clearcoat: 0.7, clearcoatMap: glossFromRough(t.rough.image), clearcoatRoughness: 0.22,
       envMapIntensity: 0.6, side: T3.DoubleSide,
+      emissive: 0xffffff, emissiveMap: t.map, emissiveIntensity: 0.28,   // 暗い背景の前でも色がはっきり見えるように
     });
     return { mat, geo: pizzaReliefGeometry(t.bump.image, 500 + i * 17) };
   });
   const underGeo = new T3.CircleGeometry(0.149, 64); underGeo.rotateX(Math.PI / 2);
+  const haloTex = softTexture('rgba(255,235,200,0.9)', 'rgba(255,200,120,0)', 128);
   function makePizza() {
     const g = new T3.Group();
     let vi = Math.floor(Math.random() * VARIANTS.length); if (vi === 3) vi = 0;   // マルゲリータが多め
     const top = shadowy(new T3.Mesh(pizzaKinds[vi].geo, pizzaKinds[vi].mat), true, false);
     top.rotation.y = rand(0, Math.PI * 2);
     const under = shadowy(new T3.Mesh(underGeo, underMat), true, false); under.position.y = 0.0005;
-    g.add(top, under); g.scale.setScalar(PIZZA_SCALE); g.userData.variant = VARIANTS[vi];
+    const halo = new T3.Sprite(new T3.SpriteMaterial({ map: haloTex, color: 0xffd9a0, blending: T3.AdditiveBlending, transparent: true, opacity: 0.55, depthWrite: false }));
+    halo.scale.set(0.62, 0.62, 1); halo.position.y = 0.01; halo.renderOrder = -1;
+    g.add(top, under, halo); g.scale.setScalar(PIZZA_SCALE); g.userData.variant = VARIANTS[vi]; g.userData.halo = halo;
     scene.add(g);
     return g;
   }
@@ -1103,6 +1192,7 @@
     const g = new T3.Group();
     g.add(shadowy(new T3.Mesh(plateGeo, M.porcelain)));
     const rim = new T3.Mesh(rimGeo, M.plateRim); rim.position.y = 0.0285; g.add(rim);
+    g.scale.setScalar(PLATE_SCALE);
     scene.add(g);
     return g;
   }
@@ -1175,7 +1265,7 @@
     let i;
     do { i = Math.floor(Math.random() * TABLES.length); } while (i === lastTable && Math.random() < 0.65);
     lastTable = i;
-    const t = TABLES[i], inset = 0.17;
+    const t = TABLES[i], inset = 0.22;
     return new V3(t.x + rand(-1, 1) * (t.w / 2 - inset), TABLE_TOP, t.z + rand(-1, 1) * (t.d / 2 - inset));
   }
 
@@ -1215,7 +1305,7 @@
 
   function updatePlates(dt) {
     for (const p of plates) {
-      if (p.removing) { p.removing -= dt; p.mesh.scale.setScalar(Math.max(0.001, p.removing / 0.35)); if (p.pizza) p.pizza.scale.copy(p.mesh.scale); if (p.removing <= 0) p.dead = true; continue; }
+      if (p.removing) { p.removing -= dt; const f = Math.max(0.001, p.removing / 0.35); p.mesh.scale.setScalar(f * PLATE_SCALE); if (p.pizza) p.pizza.scale.setScalar(f * PIZZA_SCALE); if (p.removing <= 0) p.dead = true; continue; }
       p.mesh.rotation.y += p.spin * dt;
       if (p.state === 'air' || p.state === 'fall') {
         const prevY = p.pos.y;
@@ -1243,7 +1333,7 @@
       if (p.pizza) {
         p.served -= dt;
         if (p.served <= 0) p.removing = 0.35;
-        p.pizza.position.set(p.pos.x, p.pos.y + 0.013, p.pos.z);
+        p.pizza.position.set(p.pos.x, p.pos.y + 0.013 * PLATE_SCALE, p.pos.z);
       }
       p.mesh.position.copy(p.pos);
     }
@@ -1263,7 +1353,8 @@
     return u;
   }
 
-  const tmpV = new V3(), handW = new V3();
+  const tmpV = new V3(), handW = new V3(), toCam = new V3(), UP = new V3(0, 1, 0);
+  const qFace = new T3.Quaternion(), qTilt = new T3.Quaternion(), qSpin = new T3.Quaternion(), qWob = new T3.Quaternion(), eWob = new T3.Euler();
   function updatePizzas(dt) {
     chef.armR.hand.getWorldPosition(handW);
     let windup = 0;
@@ -1286,9 +1377,14 @@
       }
       const u = pizzaPos(p, tmpV);
       p.mesh.position.copy(tmpV);
-      p.mesh.rotation.y += p.spin * dt;
-      p.mesh.rotation.x = Math.sin(time * 3 + p.wob) * 0.18 * (1 - u);
-      p.mesh.rotation.z = Math.cos(time * 2.4 + p.wob) * 0.12 * (1 - u);
+      // 目線の高さからだと平たいピッツァは線にしか見えないので、飛んでいる間は表面をプレイヤーへ傾ける（着地前に水平へ戻す）
+      p.spinA = (p.spinA || 0) + p.spin * dt;
+      const face = 0.72 * (1 - clamp((u - 0.7) / 0.3, 0, 1));
+      toCam.copy(camera.position).sub(tmpV).normalize();
+      qFace.setFromUnitVectors(UP, toCam); qTilt.identity().slerp(qFace, face);
+      qSpin.setFromAxisAngle(UP, p.spinA);
+      qWob.setFromEuler(eWob.set(Math.sin(time * 3 + p.wob) * 0.12 * (1 - u), 0, Math.cos(time * 2.4 + p.wob) * 0.08 * (1 - u)));
+      p.mesh.quaternion.copy(qTilt).multiply(qWob).multiply(qSpin);
       if (Math.random() < 0.35) spawnSprite(steamTex, tmpV.clone().add(new V3(rand(-0.08, 0.08), 0.03, rand(-0.08, 0.08))), { size: 0.07, vel: new V3(rand(-0.05, 0.05), rand(0.25, 0.45), 0), life: 1.0, grow: 3.2, opacity: 0.62 });
       // 着地マーク
       if (u >= p.markFrom) {
@@ -1305,6 +1401,7 @@
 
   function landPizza(p) {
     p.done = true;
+    if (p.mesh && p.mesh.userData.halo) p.mesh.userData.halo.visible = false;   // 着地したら後光を消す
     let bestPlate = null, bestD = Infinity;
     for (const pl of plates) {
       if (pl.pizza || pl.removing || pl.state === 'fall') continue;
@@ -1320,7 +1417,7 @@
       score += pts; sfx.catch(combo);
       bestPlate.pizza = p.mesh; bestPlate.served = 2.1; bestPlate.idle = 0;
       closeup = { plate: bestPlate, pizza: p.mesh, t: 0, dur: 1.9, perfect, a0: Math.PI / 2 + rand(-0.5, 0.5), dir: Math.random() < 0.5 ? -1 : 1, name: PIZZA_NAMES[p.mesh.userData.variant] || 'Pizza' };
-      p.mesh.rotation.set(0, p.mesh.rotation.y, 0);
+      p.mesh.rotation.set(0, p.spinA || 0, 0);
       const at = new V3(bestPlate.pos.x, TABLE_TOP + 0.25, bestPlate.pos.z);
       texts.push({ pos: at, text: perfect ? `PERFETTO! +${pts}` : `+${pts}`, color: perfect ? '#ffd23f' : '#ffffff', life: 1.0, size: perfect ? 26 : 22 });
       if (combo > 1 && combo % 5 === 0) texts.push({ pos: at.clone().add(new V3(0, 0.15, 0)), text: `${combo} COMBO!`, color: '#7cf29a', life: 1.1, size: 22 });
@@ -1337,9 +1434,9 @@
       // 落下 → ゲームオーバー
       combo = 0; sfx.splat(); sfx.miss(); Music.volume(0.15, 0.2); shake = 0.6;
       p.mesh.position.set(p.target.x, TABLE_TOP + 0.004, p.target.z);
-      p.mesh.rotation.set(rand(-0.06, 0.06), p.mesh.rotation.y, rand(-0.06, 0.06));
+      p.mesh.rotation.set(rand(-0.06, 0.06), p.spinA || 0, rand(-0.06, 0.06));
       p.mesh.scale.set(1.04 * PIZZA_SCALE, 0.6 * PIZZA_SCALE, 1.04 * PIZZA_SCALE);
-      decals.push(decal(splatTex, p.target.x, p.target.z, 0.55, 0.9));
+      decals.push(decal(splatTex, p.target.x, p.target.z, 0.75, 0.9));
       spawnBits(new V3(p.target.x, TABLE_TOP + 0.02, p.target.z), 'sauce', 18, 1.6);
       spawnBits(new V3(p.target.x, TABLE_TOP + 0.02, p.target.z), 'cheese', 10, 1.4);
       decals.push(p.mesh);
@@ -1426,38 +1523,61 @@
   }
 
   // ---------- 入力（フリック） ----------
-  const samples = []; let lastFlick = null;
+  // フリックの解釈：距離は主に「指を動かした長さ」、速さは ±1割ほどの補助。向きは動かした方向全体から。
+  const samples = []; let lastFlick = null, flickStart = null;
   let pointerActive = false;
+  function readFlick(x, y, now) {
+    const h = canvas.getBoundingClientRect().height || window.innerHeight;
+    const dxT = x - flickStart.x, dyT = y - flickStart.y, L = -dyT / h;     // 上方向の長さ（画面の高さ比）
+    let first = samples[0];
+    for (let i = samples.length - 1; i >= 0; i--) { first = samples[i]; if (now - samples[i].t >= 80) break; }
+    const dt = Math.max(16, now - first.t) / 1000, f = Math.hypot(x - first.x, y - first.y) / h / dt;   // 直近の速さ（画面の高さ／秒）
+    const ang = clamp(Math.atan2(dxT, -dyT), -1.0, 1.0), a = ang * 0.85;
+    const boost = clamp(0.9 + 0.06 * f, 0.9, 1.1);                          // 速さの影響は ±1割まで
+    const dist = clamp(0.5 + 5.6 * L * boost, 0.6, 5.0) + Math.max(0, handPlate.position.z - REF_Z) / Math.cos(a);
+    return { L, f, a, dist, ok: L > 0.03 && -dyT > 18 };
+  }
+  // 指を動かしている間、お皿が止まる予定の位置を表示
+  function aimTexture() {
+    const S = 256, c = makeCanvas(S, S), g = c.getContext('2d'), C = S / 2;
+    g.fillStyle = 'rgba(40,140,255,0.38)'; g.beginPath(); g.arc(C, C, C - 12, 0, Math.PI * 2); g.fill();
+    g.lineWidth = 16; g.strokeStyle = 'rgba(255,255,255,0.95)'; g.beginPath(); g.arc(C, C, C - 12, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 7; g.strokeStyle = 'rgba(30,120,255,1)'; g.beginPath(); g.arc(C, C, C - 12, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(C, C, 12, 0, Math.PI * 2); g.fill();
+    return tex(c);
+  }
+  const aimMark = new T3.Mesh(new T3.PlaneGeometry(PLATE_R * 2.1, PLATE_R * 2.1), new T3.MeshBasicMaterial({ map: aimTexture(), transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+  aimMark.rotation.x = -Math.PI / 2; aimMark.visible = false; aimMark.renderOrder = 5; scene.add(aimMark);
+  function updateAimMark(x, y, now) {
+    const r = readFlick(x, y, now);
+    if (!r.ok) { aimMark.visible = false; return; }
+    const o = handPlate.position, px = o.x + Math.sin(r.a) * r.dist, pz = o.z - Math.cos(r.a) * r.dist;
+    aimMark.position.set(px, onTable(px, pz) >= 0 ? TABLE_TOP + 0.003 : 0.005, pz);
+    aimMark.visible = true; aimMark.scale.setScalar(1.25 + Math.sin(performance.now() / 90) * 0.12);
+  }
   canvas.addEventListener('pointerdown', (e) => {
     if (state !== 'play') return;
     audio(); try { canvas.setPointerCapture(e.pointerId); } catch { /* 合成イベントなど */ }
     pointerActive = true; samples.length = 0; samples.push({ x: e.clientX, y: e.clientY, t: e.timeStamp });
+    flickStart = { x: e.clientX, y: e.clientY };
   });
   canvas.addEventListener('pointermove', (e) => {
     if (!pointerActive) return;
     samples.push({ x: e.clientX, y: e.clientY, t: e.timeStamp });
     while (samples.length > 3 && samples[samples.length - 1].t - samples[0].t > 300) samples.shift();
+    updateAimMark(e.clientX, e.clientY, e.timeStamp);
   });
   const endFlick = (e) => {
-    if (!pointerActive) return; pointerActive = false;
-    const now = e.timeStamp;
-    samples.push({ x: e.clientX, y: e.clientY, t: now });
-    const last = samples[samples.length - 1];
-    // 離す約80ms前の点から速度を測る（指を止めてから離した場合は弱いフリックになる）
-    let first = samples[0];
-    for (let i = samples.length - 2; i >= 0; i--) { first = samples[i]; if (now - samples[i].t >= 80) break; }
-    const dt = Math.max(16, last.t - first.t) / 1000, dx = last.x - first.x, dy = last.y - first.y;
-    if (-dy < 18 || Math.hypot(dx, dy) < 22) return;   // 上方向へのフリックだけ
-    const h = canvas.getBoundingClientRect().height || window.innerHeight;
-    const f = Math.hypot(dx, dy) / h / dt;              // 画面の高さ／秒
-    const ang = clamp(Math.atan2(dx, -dy), -1.0, 1.0);
-    const a = ang * 0.85, dist = clamp(0.5 + 1.3 * f, 0.7, 6.5) + Math.max(0, handPlate.position.z - REF_Z) / Math.cos(a);
-    const speed = speedFor(dist, handPlate.position.y);
-    lastFlick = { dx, dy, dt, f: +f.toFixed(2), dist: +dist.toFixed(2), speed: +speed.toFixed(2) };
-    throwPlate(Math.sin(a), -Math.cos(a), speed);
+    if (!pointerActive) return; pointerActive = false; aimMark.visible = false;
+    if (state !== 'play') return;
+    const r = readFlick(e.clientX, e.clientY, e.timeStamp);
+    if (!r.ok) return;                                  // 上方向に動かしたときだけ投げる
+    const speed = speedFor(r.dist, handPlate.position.y);
+    lastFlick = { L: +r.L.toFixed(3), f: +r.f.toFixed(2), dist: +r.dist.toFixed(2), speed: +speed.toFixed(2) };
+    throwPlate(Math.sin(r.a), -Math.cos(r.a), speed);
   };
   canvas.addEventListener('pointerup', endFlick);
-  canvas.addEventListener('pointercancel', () => { pointerActive = false; });
+  canvas.addEventListener('pointercancel', () => { pointerActive = false; aimMark.visible = false; });
 
   // キーボード：←→で狙い、スペース長押しで力をためて離すと投げる
   const keys = new Set(); let aim = 0, charge = -1;
@@ -1472,7 +1592,7 @@
   });
   window.addEventListener('keyup', (e) => {
     const k = e.key.toLowerCase(); keys.delete(k);
-    if (k === ' ' && charge >= 0 && state === 'play') { throwPlate(Math.sin(aim), -Math.cos(aim), speedFor(0.8 + chargeLevel() * 4.4 + Math.max(0, handPlate.position.z - REF_Z), handPlate.position.y)); charge = -1; }
+    if (k === ' ' && charge >= 0 && state === 'play') { throwPlate(Math.sin(aim), -Math.cos(aim), speedFor(0.6 + chargeLevel() * 3.4 + Math.max(0, handPlate.position.z - REF_Z), handPlate.position.y)); charge = -1; }
   });
   const chargeLevel = () => 1 - Math.abs(1 - (charge % 2));   // 0→1→0 と往復
   function updateKeyboard(dt) {
@@ -1498,7 +1618,7 @@
     const back = clamp((1.15 - aspect) * 0.8, 0, 0.6);   // 縦長画面では少し下がって全体を入れる
     camera.position.set(0, 1.68 + back * 0.85, 2.85 + back);
     camera.lookAt(aspect < 1 ? LOOK_TALL : LOOK);
-    const halfW = aspect < 1 ? 1.22 : 1.5, dist = camera.position.z - TABLES[0].z;
+    const halfW = aspect < 1 ? 1.08 : 1.35, dist = camera.position.z - TABLES[0].z;
     const hFov = 2 * Math.atan(halfW / dist);
     const vFov = 2 * Math.atan(Math.tan(hFov / 2) / aspect) * 180 / Math.PI;
     camera.fov = clamp(Math.max(48, vFov), 48, 80);
@@ -1521,7 +1641,7 @@
     const full = Math.min(vw * (vw < 600 ? 0.64 : 0.46), vh * 0.42, 360), w = Math.round(full * (0.55 + 0.45 * e)), h = Math.round(w * 0.72);
     const x = Math.round(vw - w - 12 - (full - w) / 2), y = 64;
     closeRect = { x, y, w, h, e };
-    const c = closeup.plate.pos, ang = closeup.a0 + closeup.dir * k * 0.45, dist = 0.5 - k * 0.04;
+    const c = closeup.plate.pos, ang = closeup.a0 + closeup.dir * k * 0.45, dist = 0.66 - k * 0.05;
     closeCam.aspect = w / h; closeCam.updateProjectionMatrix();
     closeCam.position.set(c.x + Math.cos(ang) * dist, TABLE_TOP + 0.2 + 0.04 * Math.sin(k), c.z + Math.sin(ang) * dist);
     closeCam.lookAt(c.x, TABLE_TOP + 0.03, c.z);
@@ -1577,7 +1697,7 @@
   }
 
   // ---------- ループ ----------
-  let last = performance.now(), noRender = false, freeze = false;
+  let last = performance.now(), noRender = false, freeze = false, frameNo = 0;
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (state !== 'paused' && !freeze) update(dt);
@@ -1588,7 +1708,8 @@
     handPlate.visible = handPlate.visible && (state === 'play' || state === 'title' || state === 'paused');
     if (shake > 0) camera.position.set(camBase.x + rand(-1, 1) * shake * 0.03, camBase.y + rand(-1, 1) * shake * 0.03, camBase.z);
     else camera.position.copy(camBase);
-    if (!noRender) { renderer.render(scene, camera); renderCloseup(); drawOverlay(); }
+    frameNo++;
+    if (!noRender && (audioReady || frameNo % 4 === 0)) { renderer.render(scene, camera); renderCloseup(); drawOverlay(); }   // 音の準備中は描画を間引く
     requestAnimationFrame(frame);
   }
   resize();
@@ -1602,6 +1723,7 @@
     $('#hud-best').textContent = Math.max(best, score);
   }
   function startGame() {
+    if (!audioReady) return;
     audio(); reset();
     Music.setTempo(1); Music.volume(0.55, 0.1); Music.restart();
     state = 'play'; handPlate.visible = true;
@@ -1633,6 +1755,17 @@
     show('#screen-title', true);
   }
   $('#btn-start').addEventListener('click', startGame);
+  // 音の書き出しが終わるまで「はじめる」を押せないようにする
+  let loadPct = 0;
+  function syncStartButton() {
+    const b = $('#btn-start');
+    b.disabled = !audioReady; b.classList.toggle('loading', !audioReady);
+    b.textContent = audioReady ? t('start') : t('loading', { p: loadPct });
+  }
+  onAudioProgress.push((p) => { loadPct = p; syncStartButton(); if (audioReady && state === 'title' && Music.enabled && actx) Music.start(); });
+  onLangChange.push(syncStartButton);
+  syncStartButton();
+  setTimeout(preloadAudio, 50);   // 画面を一度描いてから書き出し開始
   $('#btn-retry').addEventListener('click', startGame);
   $('#btn-home').addEventListener('click', toTitle);
   $('#btn-quit').addEventListener('click', toTitle);

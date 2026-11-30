@@ -84,6 +84,7 @@ html, body {
   box-shadow: 0 4px 0 #8a0b20;
 }
 .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #8a0b20; }
+.btn.loading, .btn:disabled { background: #b9a48a; box-shadow: 0 4px 0 #8f7b62; cursor: progress; }
 .btn.ghost { background: #e9d6b8; color: var(--ink); box-shadow: 0 4px 0 #c4a67e; }
 .link-btn {
   margin-top: 10px; border: 0; background: none; font: inherit; font-weight: 700; font-size: 14px;
