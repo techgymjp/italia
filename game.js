@@ -17,6 +17,8 @@
       how3: '🍽 画面を上へ<b>フリック</b>してお皿を投げ、テーブルの上を滑らせて着地点へ',
       how4: '💥 1枚でも落としたら <b>ゲームオーバー</b>',
       keys: '指を動かした長さ＝距離、向き＝方向。動かしている間は止まる位置に青い印が出ます。キーボードは ←→ で狙い、スペース長押しで力をためて離す',
+      share: '結果をシェア', copy: 'コピー', copied: 'コピーしました！', copyFail: 'コピーできませんでした。この文章を選んでコピーしてください：',
+      shareText: '🍕 Pizzaiolo でスコア {score}！ ピッツァを {catches} 枚キャッチ（ど真ん中 {perfects} 枚）。あなたは何枚キャッチできる？',
       loading: '音を準備中… {p}%', start: 'Andiamo! はじめる', resume: '再開する', toTitle: 'タイトルへ', retry: 'もう一度',
       overSub: 'ピッツァが落ちてしまった…', catches: 'キャッチ', perfects: 'ど真ん中', maxCombo: '最大コンボ',
       best: 'ベストスコア：{n}', newBest: '🎉 ベストスコア更新！', crash: 'ガシャン！', pause: '一時停止',
@@ -31,6 +33,8 @@
       how3: '🍽 <b>Flick</b> up to throw a plate and slide it across the table to the landing spot',
       how4: '💥 Drop a single pizza and it’s <b>game over</b>',
       keys: 'How far you swipe sets the distance, the direction sets the aim. A blue mark shows where the plate will stop. Keyboard: ← → to aim, hold Space to charge, release to throw.',
+      share: 'Share your score', copy: 'Copy', copied: 'Copied!', copyFail: 'Couldn’t copy. Select this text and copy it:',
+      shareText: '🍕 I scored {score} in Pizzaiolo and caught {catches} pizzas ({perfects} perfect). How many can you catch?',
       loading: 'Preparing sound… {p}%', start: 'Andiamo! Start', resume: 'Resume', toTitle: 'Back to title', retry: 'Play again',
       overSub: 'A pizza hit the table…', catches: 'Catches', perfects: 'Perfect', maxCombo: 'Best combo',
       best: 'Best score: {n}', newBest: '🎉 New best score!', crash: 'Crash!', pause: 'Pause',
@@ -45,6 +49,8 @@
       how3: '🍽 Fai uno <b>swipe</b> verso l’alto per lanciare un piatto e farlo scivolare sul tavolo fino al punto giusto',
       how4: '💥 Se ne cade anche una sola, è <b>game over</b>',
       keys: 'La lunghezza dello swipe decide la distanza, la direzione la mira. Un segno blu mostra dove si fermerà il piatto. Tastiera: ← → per mirare, tieni premuto Spazio per caricare e rilascia per lanciare.',
+      share: 'Condividi il punteggio', copy: 'Copia', copied: 'Copiato!', copyFail: 'Copia non riuscita. Seleziona e copia questo testo:',
+      shareText: '🍕 Ho fatto {score} punti a Pizzaiolo prendendo {catches} pizze ({perfects} perfette). Quante ne prendi tu?',
       loading: 'Preparo l’audio… {p}%', start: 'Andiamo! Si comincia', resume: 'Riprendi', toTitle: 'Torna al menu', retry: 'Ancora una volta',
       overSub: 'Una pizza è caduta sul tavolo…', catches: 'Prese', perfects: 'Perfette', maxCombo: 'Combo massima',
       best: 'Record: {n}', newBest: '🎉 Nuovo record!', crash: 'Crac!', pause: 'Pausa',
@@ -1739,6 +1745,7 @@
     $('#over-perfect').textContent = perfects;
     $('#over-combo').textContent = maxCombo;
     $('#over-best').textContent = isBest ? t('newBest') : t('best', { n: best });
+    lastResult = { score, catches, perfects }; updateShare();
     updateHud();
     show('#screen-over', true);
   }
@@ -1755,6 +1762,36 @@
     show('#screen-title', true);
   }
   $('#btn-start').addEventListener('click', startGame);
+
+  // ---------- 結果のシェア ----------
+  const SHARE_URL = 'https://techgymjp.github.io/italia/';   // 誰でも開ける公開版
+  let lastResult = { score: 0, catches: 0, perfects: 0 };
+  const shareText = () => `${t('shareText', lastResult)} #Pizzaiolo`;
+  function updateShare() {
+    const text = shareText();
+    $('#share-x').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(SHARE_URL)}`;
+    $('#share-line').href = `https://line.me/R/share?text=${encodeURIComponent(`${text}\n${SHARE_URL}`)}`;
+    $('#share-msg').textContent = '';
+  }
+  async function copyShare() {
+    const text = `${shareText()}\n${SHARE_URL}`;
+    try { await navigator.clipboard.writeText(text); $('#share-msg').textContent = t('copied'); }
+    catch {
+      // クリップボードが使えない環境：文章を表示して選択してもらう
+      const msg = $('#share-msg'); msg.textContent = `${t('copyFail')} ${text}`;
+      try { const r = document.createRange(); r.selectNodeContents(msg); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch { /* noop */ }
+    }
+  }
+  $('#btn-share').addEventListener('click', async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Pizzaiolo', text: shareText(), url: SHARE_URL }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }   // キャンセルは何もしない
+    }
+    copyShare();   // 共有シートが使えない環境ではコピー
+  });
+  $('#share-copy').addEventListener('click', copyShare);
+  onLangChange.push(updateShare);
+  updateShare();
   // 音の書き出しが終わるまで「はじめる」を押せないようにする
   let loadPct = 0;
   function syncStartButton() {

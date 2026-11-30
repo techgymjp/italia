@@ -98,6 +98,17 @@ html, body {
 }
 .lang-btn[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
 .lang-btn:focus-visible, .btn:focus-visible, .icon-btn:focus-visible { outline: 3px solid #ffd23f; outline-offset: 2px; }
+.share { margin-top: 10px; }
+.btn.share-btn { background: #2f6b3a; box-shadow: 0 4px 0 #1d4425; }
+.btn.share-btn:active { box-shadow: 0 1px 0 #1d4425; }
+.share-row { display: flex; gap: 6px; margin-top: 8px; }
+.share-link {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 40px;
+  border: 1px solid #e0c9a6; border-radius: 10px; background: #fff; color: var(--ink);
+  font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.share-link:hover, .share-link:focus-visible { background: #f6e7cf; }
+.share-msg { margin: 6px 0 0; min-height: 1.2em; font-size: 13px; color: #2f6b3a; font-weight: 700; word-break: break-all; }
 .result { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 4px; }
 .result div { background: #f6e7cf; border-radius: 10px; padding: 8px; }
 .result .lbl { display: block; font-size: 11px; color: #9a6b4b; }
