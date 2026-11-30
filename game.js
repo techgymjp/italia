@@ -992,7 +992,7 @@
   const embers = new T3.Sprite(new T3.SpriteMaterial({ map: softTexture('rgba(255,180,60,1)', 'rgba(255,80,0,0)'), blending: T3.AdditiveBlending, transparent: true, depthWrite: false }));
   embers.scale.set(0.9, 0.35, 1); embers.position.set(0, 1.04, 0.6); oven.add(embers);
   const chimney = cyl(0.13, 0.15, 1.4, M.copper); chimney.position.set(0, 2.6, -0.3); oven.add(chimney);
-  const sign = new T3.Mesh(new T3.PlaneGeometry(1.4, 0.35), std({ map: signTexture(), roughness: 0.5 })); sign.position.set(-0.25, 2.55, ROOM.back + 0.02); scene.add(sign);
+  const sign = new T3.Mesh(new T3.PlaneGeometry(1.4, 0.35), std({ map: signTexture(), roughness: 0.5 })); sign.position.set(1.05, 2.3, ROOM.back + 0.02); scene.add(sign);   // 煙突に隠れないよう右側に
   // 薪の山
   for (let r = 0; r < 3; r++) for (let i = 0; i < 4 - r; i++) {
     const log = shadowy(new T3.Mesh(new T3.CylinderGeometry(0.07, 0.07, 0.5, 12), [M.bark, M.logEnd, M.logEnd]));
@@ -1647,7 +1647,9 @@
   // 描画の解像度（3D）。スマホは 1.5 倍までで始め、重ければ下げ、余裕があれば戻す
   const PR_MAX = Math.min(window.devicePixelRatio || 1, MOBILE ? 1.5 : 2), PR_MIN = Math.min(PR_MAX, 0.8);
   let glPR = PR_MAX, ftAvg = 16, ftCheck = 0;
+  let adaptOff = false;
   function adaptResolution(frameMs) {
+    if (adaptOff) return;
     ftAvg += (Math.min(frameMs, 100) - ftAvg) * 0.05;
     if ((ftCheck += frameMs) < 1500) return;
     ftCheck = 0;
@@ -1988,9 +1990,11 @@
     get state() { return state; }, get score() { return score; }, get level() { return level; },
     set noRender(v) { noRender = v; }, set freeze(v) { freeze = v; },
     get pizzas() { return pizzas; }, get lastFlick() { return lastFlick; }, get plates() { return plates; },
-    throwPlate, camera, scene, makePizza, makePlate, Music,
+    throwPlate, camera, scene, makePizza, makePlate, Music, handPlate,
     async renderAudio(seconds, sfxDemo) { const buf = await Music.render(seconds, sfxDemo); const ch = [buf.getChannelData(0), buf.getChannelData(1)]; let peak = 0; for (const c of ch) for (let i = 0; i < c.length; i += 7) peak = Math.max(peak, Math.abs(c[i])); return { peak, wav: wavBase64(ch, buf.sampleRate) }; },
     step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) update(dt); },
+    fixResolution(pr) { adaptOff = true; glPR = pr; renderer.setPixelRatio(pr); renderer.setSize(vw, vh, false); },
+    quiet() { chef.sayT = 0; },
     setLevel(n) { level = n; updateHud(); }, setScore(n) { score = n; updateHud(); }, setCombo(n) { combo = n; },
     launch(delay = 0, preset = null) { launchPizza(delay, preset); }, texts: () => texts,
         setCam(px, py, pz, lx, ly, lz) { camBase.set(px, py, pz); camera.position.copy(camBase); camera.lookAt(lx, ly, lz); },

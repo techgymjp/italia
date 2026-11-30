@@ -40,6 +40,7 @@ GitHub Secrets（`ANDROID_KEYSTORE_BASE64` など 4 つ）を登録すると、G
 
 - AdMob のアプリ ID は `android/app/src/main/res/values/strings.xml`、広告ユニット ID は `ads.js` にある。動作確認用 APK は Google 公式のテスト広告、Google Play 用の AAB（`ADMOB_MODE=production`）だけが本番の広告を使う
 - 手元でアプリ用ファイルを作る：`npm ci` → `npm run android:sync`（テスト広告）。Android Studio で開くなら `npm run android:open`
+- Google Play の掲載文（日英、ASO のメモ付き）とストア用の画像は `docs/store/`（`listing.md`）
 - アプリ用のビルド（`npm run build:app`）では、Web 版だけのテスト用コード（`// @web-only-start` 〜 `// @web-only-end`）を取り除きます
 
 ## 構成
