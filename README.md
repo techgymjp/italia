@@ -11,6 +11,9 @@
 
 操作：マウス / タッチ（ドラッグ・フリック）、キーボード（矢印キー / WASD、P で一時停止）
 
+## 公開URL
+https://techgymjp.github.io/italia/ （GitHub Pages）
+
 ## 起動
 ビルド不要。`index.html` をブラウザで開くだけで遊べます。
 
