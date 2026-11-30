@@ -1,7 +1,7 @@
 # Google Play ストア掲載情報（下書き）
 
 Play Console の「ストアの掲載情報」に貼り付けて使います。既定の言語を日本語にし、「翻訳を管理」から英語（en-US）とイタリア語（it-IT）を追加してください。
-英語だけ・イタリア語だけをまとめたファイルは `listing-en.txt`・`listing-it.txt` です。イタリア語のストアには、英語のスクリーンショットを使えます。
+英語だけ・イタリア語だけをまとめたファイルは `listing-en.txt`・`listing-it.txt` です。
 
 ## 画像（このフォルダ）
 
@@ -11,17 +11,18 @@ Play Console の「ストアの掲載情報」に貼り付けて使います。�
 | フィーチャー グラフィック | `feature-graphic.png` | 1024 × 500 |
 | スマートフォンのスクリーンショット（日本語） | `ja-1-flight.png` 〜 `ja-5-pizzas.png` | 1080 × 1920（縦） |
 | スマートフォンのスクリーンショット（英語） | `en-1-flight.png` 〜 `en-5-pizzas.png` | 1080 × 1920（縦） |
+| スマートフォンのスクリーンショット（イタリア語） | `it-1-flight.png` 〜 `it-5-pizzas.png` | 1080 × 1920（縦） |
 
 スクリーンショットは番号の順に並べてください。ストアの一覧や検索結果では最初の 2〜3 枚しか見えないことが多いので、
 「何が飛んでくるか（1）→ どう遊ぶか（2・3）」が最初の 3 枚で伝わる順にしています。
 
-| 番号 | 場面 | キャプション（日本語 / 英語） |
+| 番号 | 場面 | キャプション（日本語 / 英語 / イタリア語） |
 | --- | --- | --- |
-| 1 | ピッツァがテーブルへ飛んでくる | 焼きたてピザが飛んでくる！ / Hot pizzas incoming! |
-| 2 | お皿でキャッチ（アップと PERFETTO） | お皿でナイスキャッチ！ / Catch it on a plate! |
-| 3 | フリックと着地予測の青い印 | フリックでお皿を投げる / Flick to throw plates |
-| 4 | レベルが上がって 2 枚同時 | どんどん速く、2枚同時も / Faster, curving, two at once |
-| 5 | ピッツァのアップ | 本格ナポリピッツァ / Authentic Neapolitan pizza |
+| 1 | ピッツァがテーブルへ飛んでくる | 焼きたてピザが飛んでくる！ / Hot pizzas incoming! / Pizze calde in arrivo! |
+| 2 | お皿でキャッチ（アップと PERFETTO） | お皿でナイスキャッチ！ / Catch it on a plate! / Prendila sul piatto! |
+| 3 | フリックと着地予測の青い印 | フリックでお皿を投げる / Flick to throw plates / Lancia i piatti con uno swipe |
+| 4 | レベルが上がって 2 枚同時 | どんどん速く、2枚同時も / Faster, curving, two at once / Più veloci, a effetto, in coppia |
+| 5 | ピッツァのアップ | 本格ナポリピッツァ / Authentic Neapolitan pizza / Vera pizza napoletana |
 
 ---
 
