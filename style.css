@@ -90,6 +90,13 @@ html, body {
   color: #8a6a52; cursor: pointer; padding: 6px 10px; border-radius: 8px;
 }
 .link-btn:hover, .link-btn:focus-visible { background: #f6e7cf; }
+.lang-switch { display: flex; justify-content: center; gap: 4px; margin-top: 8px; }
+.lang-btn {
+  border: 1px solid #e0c9a6; background: transparent; color: #8a6a52; font: inherit; font-size: 13px; font-weight: 700;
+  padding: 5px 10px; border-radius: 999px; cursor: pointer;
+}
+.lang-btn[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+.lang-btn:focus-visible, .btn:focus-visible, .icon-btn:focus-visible { outline: 3px solid #ffd23f; outline-offset: 2px; }
 .result { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 4px; }
 .result div { background: #f6e7cf; border-radius: 10px; padding: 8px; }
 .result .lbl { display: block; font-size: 11px; color: #9a6b4b; }

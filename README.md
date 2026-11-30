@@ -11,6 +11,8 @@
 - 6枚キャッチごとにレベルアップ（速くなる・カーブする・2枚同時・着地マークが遅れて出る）
 - ど真ん中キャッチ（PERFETTO）とコンボでボーナス
 
+言語：日本語 / English / Italiano（ブラウザの言語設定で自動選択。タイトル画面で切り替え可、URL 末尾に `#en` `#it` `#ja` を付けても指定できます）
+
 キーボード：←→ で狙い、スペース長押しで力をためて離すと投げる。P で一時停止。
 
 ## 公開URL
@@ -18,6 +20,7 @@ https://techgymjp.github.io/italia/ （GitHub Pages）
 
 ## 構成
 - `index.html` / `style.css` / `game.js` — ビルド不要の静的ファイル
+- `favicon.svg` / `favicon-32.png` / `apple-touch-icon.png` — アイコン
 - `vendor/three.min.js` — 3D 描画ライブラリ [three.js](https://threejs.org/) r149（MIT、`vendor/three.LICENSE`）
 - 部屋・窯・職人さん・テーブル・ピッツァはすべてコードで生成（画像ファイルなし）。ピッツァの表面（ソース、モッツァレラ、バジル、焦げ目など）は起動時に Canvas で描いています
 

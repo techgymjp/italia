@@ -7,8 +7,81 @@
  */
 (() => {
   const $ = (s) => document.querySelector(s);
+
+  // ---------- 言語（日本語 / English / Italiano） ----------
+  const STR = {
+    ja: {
+      sub: '焼きたてピッツァが、窯から飛んでくる！',
+      how1: '🔥 奥の窯から、職人さんが焼きたてピッツァを投げてきます',
+      how2: '🎯 テーブルに出る着地マークと影で、落ちる場所を読もう',
+      how3: '🍽 画面を上へ<b>フリック</b>してお皿を投げ、テーブルの上を滑らせて着地点へ',
+      how4: '💥 1枚でも落としたら <b>ゲームオーバー</b>',
+      keys: 'フリックの向き＝方向、速さ＝距離。キーボードは ←→ で狙い、スペース長押しで力をためて離す',
+      start: 'Andiamo! はじめる', resume: '再開する', toTitle: 'タイトルへ', retry: 'もう一度',
+      overSub: 'ピッツァが落ちてしまった…', catches: 'キャッチ', perfects: 'ど真ん中', maxCombo: '最大コンボ',
+      best: 'ベストスコア：{n}', newBest: '🎉 ベストスコア更新！', crash: 'ガシャン！', pause: '一時停止',
+      bgmOn: '🎵 BGM オン', bgmOff: '🔇 BGM オフ', bgmAriaOn: 'BGMをオフにする', bgmAriaOff: 'BGMをオンにする',
+      noThree: '3Dエンジンを読み込めませんでした。ページを再読み込みしてください。', noWebgl: 'この端末では3D表示（WebGL）が使えません。',
+      desc: '窯から飛んでくる焼きたてピッツァを、お皿を投げて受け止める3Dゲーム',
+    },
+    en: {
+      sub: 'Fresh pizzas are flying out of the oven!',
+      how1: '🔥 The pizzaiolo tosses hot pizzas from the wood-fired oven',
+      how2: '🎯 Read the landing mark and the shadow to see where each one will land',
+      how3: '🍽 <b>Flick</b> up to throw a plate and slide it across the table to the landing spot',
+      how4: '💥 Drop a single pizza and it’s <b>game over</b>',
+      keys: 'Flick direction sets the aim, flick speed sets the distance. Keyboard: ← → to aim, hold Space to charge, release to throw.',
+      start: 'Andiamo! Start', resume: 'Resume', toTitle: 'Back to title', retry: 'Play again',
+      overSub: 'A pizza hit the table…', catches: 'Catches', perfects: 'Perfect', maxCombo: 'Best combo',
+      best: 'Best score: {n}', newBest: '🎉 New best score!', crash: 'Crash!', pause: 'Pause',
+      bgmOn: '🎵 Music on', bgmOff: '🔇 Music off', bgmAriaOn: 'Turn music off', bgmAriaOff: 'Turn music on',
+      noThree: 'The 3D engine didn’t load. Please reload the page.', noWebgl: 'This device can’t show 3D graphics (WebGL).',
+      desc: 'A 3D game: catch fresh pizzas flying out of the oven by throwing plates.',
+    },
+    it: {
+      sub: 'Le pizze appena sfornate volano dal forno!',
+      how1: '🔥 Il pizzaiolo lancia pizze calde dal forno a legna',
+      how2: '🎯 Guarda il segno e l’ombra sul tavolo per capire dove atterrerà',
+      how3: '🍽 Fai uno <b>swipe</b> verso l’alto per lanciare un piatto e farlo scivolare sul tavolo fino al punto giusto',
+      how4: '💥 Se ne cade anche una sola, è <b>game over</b>',
+      keys: 'La direzione dello swipe decide la mira, la velocità la distanza. Tastiera: ← → per mirare, tieni premuto Spazio per caricare e rilascia per lanciare.',
+      start: 'Andiamo! Si comincia', resume: 'Riprendi', toTitle: 'Torna al menu', retry: 'Ancora una volta',
+      overSub: 'Una pizza è caduta sul tavolo…', catches: 'Prese', perfects: 'Perfette', maxCombo: 'Combo massima',
+      best: 'Record: {n}', newBest: '🎉 Nuovo record!', crash: 'Crac!', pause: 'Pausa',
+      bgmOn: '🎵 Musica sì', bgmOff: '🔇 Musica no', bgmAriaOn: 'Disattiva la musica', bgmAriaOff: 'Attiva la musica',
+      noThree: 'Impossibile caricare il motore 3D. Ricarica la pagina.', noWebgl: 'Questo dispositivo non supporta la grafica 3D (WebGL).',
+      desc: 'Un gioco 3D: prendi al volo le pizze appena sfornate lanciando i piatti.',
+    },
+  };
+  const LANGS = Object.keys(STR);
+  const store0 = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  let lang = (() => {
+    const h = (location.hash || '').slice(1).toLowerCase();
+    if (LANGS.includes(h)) return h;
+    const saved = store0('pizzaiolo.lang');
+    if (LANGS.includes(saved)) return saved;
+    for (const l of navigator.languages || [navigator.language || '']) { const c = String(l).slice(0, 2).toLowerCase(); if (LANGS.includes(c)) return c; }
+    return 'en';
+  })();
+  const t = (key, vars = {}) => String(STR[lang][key] ?? STR.en[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+  const onLangChange = [];
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
+    document.querySelectorAll('.lang-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    const md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', t('desc'));
+    onLangChange.forEach((f) => f());
+  }
+  document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => {
+    lang = b.dataset.lang; try { localStorage.setItem('pizzaiolo.lang', lang); } catch { /* noop */ }
+    applyLang();
+  }));
+  applyLang();
+
   const T3 = window.THREE;
-  if (!T3) { $('#title-best').textContent = '3Dエンジンを読み込めませんでした。再読み込みしてください。'; return; }
+  if (!T3) { $('#title-best').textContent = t('noThree'); return; }
   const V3 = T3.Vector3;
 
   // ---------- 定数 ----------
@@ -204,7 +277,7 @@
   try {
     renderer = new T3.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   } catch (e) {
-    $('#title-best').textContent = 'この端末では3D表示（WebGL）が使えません。';
+    $('#title-best').textContent = t('noWebgl');
     return;
   }
   renderer.outputEncoding = T3.sRGBEncoding;
@@ -1143,7 +1216,7 @@
   function crashPlate(p) {
     p.dead = true; sfx.crash();
     spawnBits(new V3(p.pos.x, 0.01, p.pos.z), 'shard', 16, 1.6);
-    texts.push({ pos: new V3(p.pos.x, 0.5, p.pos.z), text: 'ガシャン！', color: '#ffffff', life: 0.8, size: 20 });
+    texts.push({ pos: new V3(p.pos.x, 0.5, p.pos.z), text: t('crash'), color: '#ffffff', life: 0.8, size: 20 });
     combo = 0;
   }
 
@@ -1464,7 +1537,7 @@
     $('#over-catches').textContent = catches;
     $('#over-perfect').textContent = perfects;
     $('#over-combo').textContent = maxCombo;
-    $('#over-best').textContent = isBest ? '🎉 ベストスコア更新！' : `ベストスコア：${best}`;
+    $('#over-best').textContent = isBest ? t('newBest') : t('best', { n: best });
     updateHud();
     show('#screen-over', true);
   }
@@ -1477,7 +1550,7 @@
     Music.setTempo(1); Music.volume(0.55, 0.3); Music.start();
     ['#screen-over', '#screen-pause'].forEach((id) => show(id, false));
     $('#hud').classList.add('hidden');
-    $('#title-best').textContent = best ? `ベストスコア：${best}` : '';
+    $('#title-best').textContent = best ? t('best', { n: best }) : '';
     show('#screen-title', true);
   }
   $('#btn-start').addEventListener('click', startGame);
@@ -1496,14 +1569,15 @@
   function syncMusicButtons() {
     const on = Music.enabled;
     $('#btn-music').textContent = on ? '🎵' : '🔇';
-    $('#btn-music').setAttribute('aria-label', on ? 'BGMをオフにする' : 'BGMをオンにする');
-    $('#btn-music-title').textContent = on ? '🎵 BGM オン' : '🔇 BGM オフ';
+    $('#btn-music').setAttribute('aria-label', t(on ? 'bgmAriaOn' : 'bgmAriaOff'));
+    $('#btn-music-title').textContent = t(on ? 'bgmOn' : 'bgmOff');
   }
   const toggleMusic = (e) => { e.stopPropagation(); audio(); Music.toggle(); if (Music.enabled && state === 'paused') Music.stop(); syncMusicButtons(); };
   $('#btn-music').addEventListener('click', toggleMusic);
   $('#btn-music-title').addEventListener('click', toggleMusic);
   syncMusicButtons();
-  $('#title-best').textContent = best ? `ベストスコア：${best}` : '';
+  onLangChange.push(syncMusicButtons, () => { $('#title-best').textContent = best ? t('best', { n: best }) : ''; });
+  $('#title-best').textContent = best ? t('best', { n: best }) : '';
 
   function wavBase64(ch, sr) {
     const n = ch[0].length, buf = new ArrayBuffer(44 + n * 4), v = new DataView(buf);

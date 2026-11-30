@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Pizzaiolo</title>
 <meta name="description" content="窯から飛んでくる焼きたてピッツァを、お皿を投げて滑らせてキャッチする3Dゲーム">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#2a1610">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playball&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
@@ -21,23 +25,28 @@
     <div class="hud-box"><span class="lbl">LEVEL</span><span id="hud-level">1</span></div>
     <div class="hud-box"><span class="lbl">BEST</span><span id="hud-best">0</span></div>
     <button id="btn-music" class="icon-btn" aria-label="BGM">🎵</button>
-    <button id="btn-pause" class="icon-btn" aria-label="一時停止">⏸</button>
+    <button id="btn-pause" class="icon-btn" aria-label="一時停止" data-i18n-aria="pause">⏸</button>
   </div>
 
   <section id="screen-title" class="overlay show">
     <div class="card">
       <div class="flag"><i></i><i></i><i></i></div>
       <h1 class="logo">Pizzaiolo</h1>
-      <p class="sub">焼きたてピッツァが、窯から飛んでくる！</p>
+      <p class="sub" data-i18n="sub">焼きたてピッツァが、窯から飛んでくる！</p>
       <ul class="howto">
-        <li>🔥 奥の窯から、職人さんが焼きたてピッツァを投げてきます</li>
-        <li>🎯 テーブルに出る着地マークと影で、落ちる場所を読もう</li>
-        <li>🍽 画面を上へ<b>フリック</b>してお皿を投げ、テーブルの上を滑らせて着地点へ</li>
-        <li>💥 1枚でも落としたら <b>ゲームオーバー</b></li>
+        <li data-i18n="how1">🔥 奥の窯から、職人さんが焼きたてピッツァを投げてきます</li>
+        <li data-i18n="how2">🎯 テーブルに出る着地マークと影で、落ちる場所を読もう</li>
+        <li data-i18n-html="how3">🍽 画面を上へ<b>フリック</b>してお皿を投げ、テーブルの上を滑らせて着地点へ</li>
+        <li data-i18n-html="how4">💥 1枚でも落としたら <b>ゲームオーバー</b></li>
       </ul>
-      <p class="keys">フリックの向き＝方向、速さ＝距離。キーボードは ←→ で狙い、スペース長押しで力をためて離す</p>
-      <button id="btn-start" class="btn">Andiamo! はじめる</button>
+      <p class="keys" data-i18n="keys">フリックの向き＝方向、速さ＝距離。キーボードは ←→ で狙い、スペース長押しで力をためて離す</p>
+      <button id="btn-start" class="btn" data-i18n="start">Andiamo! はじめる</button>
       <button id="btn-music-title" class="link-btn">🎵 BGM オン</button>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="ja" lang="ja">日本語</button>
+        <button type="button" class="lang-btn" data-lang="en" lang="en">English</button>
+        <button type="button" class="lang-btn" data-lang="it" lang="it">Italiano</button>
+      </div>
       <p id="title-best" class="best"></p>
     </div>
   </section>
@@ -45,24 +54,24 @@
   <section id="screen-pause" class="overlay">
     <div class="card">
       <h1 class="logo small">Pausa</h1>
-      <button id="btn-resume" class="btn">再開する</button>
-      <button id="btn-quit" class="btn ghost">タイトルへ</button>
+      <button id="btn-resume" class="btn" data-i18n="resume">再開する</button>
+      <button id="btn-quit" class="btn ghost" data-i18n="toTitle">タイトルへ</button>
     </div>
   </section>
 
   <section id="screen-over" class="overlay">
     <div class="card">
       <h1 class="logo small">Mamma mia!</h1>
-      <p class="sub">ピッツァが落ちてしまった…</p>
+      <p class="sub" data-i18n="overSub">ピッツァが落ちてしまった…</p>
       <div class="result">
         <div><span class="lbl">SCORE</span><b id="over-score">0</b></div>
-        <div><span class="lbl">キャッチ</span><b id="over-catches">0</b></div>
-        <div><span class="lbl">ど真ん中</span><b id="over-perfect">0</b></div>
-        <div><span class="lbl">最大コンボ</span><b id="over-combo">0</b></div>
+        <div><span class="lbl" data-i18n="catches">キャッチ</span><b id="over-catches">0</b></div>
+        <div><span class="lbl" data-i18n="perfects">ど真ん中</span><b id="over-perfect">0</b></div>
+        <div><span class="lbl" data-i18n="maxCombo">最大コンボ</span><b id="over-combo">0</b></div>
       </div>
       <p id="over-best" class="best"></p>
-      <button id="btn-retry" class="btn">もう一度</button>
-      <button id="btn-home" class="btn ghost">タイトルへ</button>
+      <button id="btn-retry" class="btn" data-i18n="retry">もう一度</button>
+      <button id="btn-home" class="btn ghost" data-i18n="toTitle">タイトルへ</button>
     </div>
   </section>
 </div>
