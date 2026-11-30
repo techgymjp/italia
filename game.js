@@ -1767,7 +1767,7 @@
   $('#btn-start').addEventListener('click', startGame);
 
   // ---------- 結果のシェア ----------
-  const SHARE_URL = 'https://techgymjp.github.io/italia/';   // 誰でも開ける公開版
+  const SHARE_URL = 'https://techgym.jp/column/claude-code-game-pizzaiolo/';   // ゲームを紹介している記事
   let lastResult = { score: 0, catches: 0, perfects: 0 };
   const shareText = () => `${t('shareText', lastResult)} #Pizzaiolo`;
   function updateShare() {
