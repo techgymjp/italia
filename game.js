@@ -64,12 +64,13 @@
   let scale = 1, offX = 0, offY = 0, dpr = 1;
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const vw = window.innerWidth, vh = window.innerHeight;
+    const r = canvas.getBoundingClientRect(), vw = r.width || window.innerWidth, vh = r.height || window.innerHeight;
     canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr);
     scale = Math.min(vw / W, vh / H);
     offX = (vw - W * scale) / 2; offY = (vh - H * scale) / 2;
   }
   window.addEventListener('resize', resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
   resize();
 
   // ---------- スプライト生成 ----------
@@ -232,7 +233,7 @@
 
   // ---------- 入力 ----------
   const input = { down: false, px: 0, py: 0, offX: 0, offY: 0, keys: new Set() };
-  function toWorld(e) { return { x: (e.clientX - offX) / scale, y: (e.clientY - offY) / scale }; }
+  function toWorld(e) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left - offX) / scale, y: (e.clientY - r.top - offY) / scale }; }
   canvas.addEventListener('pointerdown', (e) => {
     if (state !== 'play') return;
     audio();
