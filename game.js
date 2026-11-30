@@ -377,11 +377,14 @@
   }
 
   // ---------- レンダラー ----------
+  // スマホ（タッチ操作の端末・アプリ）は描画を軽くする：解像度の自動調整、軽い影、照明を減らす
+  const MOBILE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())
+    || (window.matchMedia && matchMedia('(pointer: coarse)').matches);
   const canvas = $('#game');
   const fx = $('#fx'), fxc = fx.getContext('2d');
   let renderer;
   try {
-    renderer = new T3.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer = new T3.WebGLRenderer({ canvas, antialias: !MOBILE, powerPreference: 'high-performance' });
   } catch (e) {
     $('#title-best').textContent = t('noWebgl');
     return;
@@ -390,8 +393,8 @@
   renderer.toneMapping = T3.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T3.PCFSoftShadowMap;
-  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  renderer.shadowMap.type = MOBILE ? T3.PCFShadowMap : T3.PCFSoftShadowMap;
+  const maxAniso = MOBILE ? Math.min(4, renderer.capabilities.getMaxAnisotropy()) : renderer.capabilities.getMaxAnisotropy();
 
   const scene = new T3.Scene();
   scene.background = new T3.Color(0x120a06);
@@ -1056,14 +1059,14 @@
     const cord = cyl(0.004, 0.004, 0.7, M.iron, 4); cord.castShadow = false; cord.position.set(x, ROOM.h - 0.35, z); scene.add(cord);
     const shade = new T3.Mesh(new T3.CylinderGeometry(0.05, 0.2, 0.16, 32, 1, true), M.lampShade); shade.position.set(x, ROOM.h - 0.75, z); scene.add(shade);
     const bulb = new T3.Mesh(new T3.SphereGeometry(0.045, 16, 12), M.bulb); bulb.position.set(x, ROOM.h - 0.8, z); scene.add(bulb);
-    if (i === 2 || i === 0) { const l = new T3.PointLight(0xffc98f, 0.9, 6, 2); l.position.set(i === 0 ? 0 : 0, ROOM.h - 0.85, z); scene.add(l); lampLights.push(l); }
+    if (!MOBILE && (i === 2 || i === 0)) { const l = new T3.PointLight(0xffc98f, 0.9, 6, 2); l.position.set(i === 0 ? 0 : 0, ROOM.h - 0.85, z); scene.add(l); lampLights.push(l); }
   });
 
   // ライティング
-  scene.add(new T3.HemisphereLight(0xffe7cc, 0x3a2216, 0.45));
+  scene.add(new T3.HemisphereLight(0xffe7cc, 0x3a2216, MOBILE ? 0.62 : 0.45));   // スマホはランプの点光源を省くぶん明るく
   const key = new T3.DirectionalLight(0xfff1df, 1.25);
   key.position.set(0, 7, -1.8); key.target.position.set(0, 0, -1.8);
-  key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+  key.castShadow = true; key.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048);
   Object.assign(key.shadow.camera, { left: -2.4, right: 2.4, top: 5.8, bottom: -5.8, near: 1, far: 10 });
   key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
   scene.add(key, key.target);
@@ -1126,6 +1129,9 @@
     }
     chef.armR = arm(-1); chef.armL = arm(1);
   })();
+
+  // スマホでは、部屋・家具・職人さんは影を落とさない（影を落とすのは、あとで作るピッツァとお皿だけ）
+  if (MOBILE) scene.traverse((o) => { if (o.isMesh) o.castShadow = false; });
 
   // ---------- ピッツァのモデル ----------
   const VARIANTS = ['margherita', 'diavola', 'quattro', 'margherita'];
@@ -1229,7 +1235,7 @@
   function spawnBits(pos, kind, n, speed = 2.5) {
     for (let i = 0; i < n; i++) {
       const m = new T3.Mesh(partGeo, partMats[kind]); const s = kind === 'shard' ? rand(0.008, 0.022) : rand(0.006, 0.016);
-      m.scale.set(s, kind === 'shard' ? s * 0.25 : s * 0.6, s); m.position.copy(pos); m.castShadow = true; scene.add(m);
+      m.scale.set(s, kind === 'shard' ? s * 0.25 : s * 0.6, s); m.position.copy(pos); m.castShadow = !MOBILE; scene.add(m);
       const a = rand(0, Math.PI * 2), v = rand(0.3, 1) * speed;
       particles.push({ obj: m, vel: new V3(Math.cos(a) * v, rand(0.8, 2.2), Math.sin(a) * v), life: rand(0.6, 1.2), floorY: pos.y - 0.002, spin: rand(-10, 10) });
     }
@@ -1410,7 +1416,8 @@
       qSpin.setFromAxisAngle(UP, p.spinA);
       qWob.setFromEuler(eWob.set(Math.sin(time * 3 + p.wob) * 0.12 * (1 - u), 0, Math.cos(time * 2.4 + p.wob) * 0.08 * (1 - u)));
       p.mesh.quaternion.copy(qTilt).multiply(qWob).multiply(qSpin);
-      if (Math.random() < 0.35) spawnSprite(steamTex, tmpV.clone().add(new V3(rand(-0.08, 0.08), 0.03, rand(-0.08, 0.08))), { size: 0.07, vel: new V3(rand(-0.05, 0.05), rand(0.25, 0.45), 0), life: 1.0, grow: 3.2, opacity: 0.62 });
+      p.steamT = (p.steamT || 0) - dt;
+      if (p.steamT <= 0) p.steamT = MOBILE ? 0.12 : 0.05, spawnSprite(steamTex, tmpV.clone().add(new V3(rand(-0.08, 0.08), 0.03, rand(-0.08, 0.08))), { size: 0.07, vel: new V3(rand(-0.05, 0.05), rand(0.25, 0.45), 0), life: 1.0, grow: 3.2, opacity: 0.62 });
       // 着地マーク
       if (u >= p.markFrom) {
         const a = clamp((u - p.markFrom) / 0.2, 0, 1) * (0.45 + 0.55 * u);
@@ -1441,13 +1448,13 @@
       if (perfect) { pts += 100; perfects++; sfx.perfect(); }
       score += pts; sfx.catch(combo);
       bestPlate.pizza = p.mesh; bestPlate.served = 2.1; bestPlate.idle = 0;
-      closeup = { plate: bestPlate, pizza: p.mesh, t: 0, dur: 1.9, perfect, a0: Math.PI / 2 + rand(-0.5, 0.5), dir: Math.random() < 0.5 ? -1 : 1, name: PIZZA_NAMES[p.mesh.userData.variant] || 'Pizza' };
+      closeup = { plate: bestPlate, pizza: p.mesh, t: 0, dur: 1.1, perfect, a0: Math.PI / 2 + rand(-0.5, 0.5), dir: Math.random() < 0.5 ? -1 : 1, name: PIZZA_NAMES[p.mesh.userData.variant] || 'Pizza' };
       p.mesh.rotation.set(0, p.spinA || 0, 0);
       const at = new V3(bestPlate.pos.x, TABLE_TOP + 0.25, bestPlate.pos.z);
       texts.push({ pos: at, text: perfect ? `PERFETTO! +${pts}` : `+${pts}`, color: perfect ? '#ffd23f' : '#ffffff', life: 1.0, size: perfect ? 26 : 22 });
       if (combo > 1 && combo % 5 === 0) texts.push({ pos: at.clone().add(new V3(0, 0.15, 0)), text: `${combo} COMBO!`, color: '#7cf29a', life: 1.1, size: 22 });
       for (let i = 0; i < (perfect ? 14 : 6); i++) spawnSprite(sparkTex, at.clone().add(new V3(rand(-0.15, 0.15), rand(-0.2, 0), rand(-0.15, 0.15))), { size: 0.05, vel: new V3(rand(-0.4, 0.4), rand(0.3, 0.9), rand(-0.4, 0.4)), life: 0.6, grow: 0.3, additive: true });
-      for (let i = 0; i < 6; i++) spawnSprite(steamTex, bestPlate.pos.clone().add(new V3(rand(-0.1, 0.1), 0.04, rand(-0.1, 0.1))), { size: 0.08, vel: new V3(0, rand(0.22, 0.38), 0), life: 1.4, grow: 3.4, opacity: 0.65 });
+      for (let i = 0; i < (MOBILE ? 3 : 6); i++) spawnSprite(steamTex, bestPlate.pos.clone().add(new V3(rand(-0.1, 0.1), 0.04, rand(-0.1, 0.1))), { size: 0.08, vel: new V3(0, rand(0.22, 0.38), 0), life: 1.4, grow: 3.4, opacity: 0.65 });
       const newLevel = 1 + Math.floor(catches / 6);
       if (newLevel > level) {
         level = newLevel; sfx.level(); Music.setTempo(1 + Math.min(level - 1, 8) * 0.045);   // だんだん速くなるタランテッラ
@@ -1637,11 +1644,23 @@
 
   // ---------- 画面サイズとカメラ ----------
   let vw = 1, vh = 1, dpr = 1;
+  // 描画の解像度（3D）。スマホは 1.5 倍までで始め、重ければ下げ、余裕があれば戻す
+  const PR_MAX = Math.min(window.devicePixelRatio || 1, MOBILE ? 1.5 : 2), PR_MIN = Math.min(PR_MAX, 0.8);
+  let glPR = PR_MAX, ftAvg = 16, ftCheck = 0;
+  function adaptResolution(frameMs) {
+    ftAvg += (Math.min(frameMs, 100) - ftAvg) * 0.05;
+    if ((ftCheck += frameMs) < 1500) return;
+    ftCheck = 0;
+    let next = glPR;
+    if (ftAvg > 22 && glPR > PR_MIN) next = Math.max(PR_MIN, glPR - 0.15);        // 45fps を下回る → 下げる
+    else if (ftAvg < 14.5 && glPR < PR_MAX) next = Math.min(PR_MAX, glPR + 0.1);  // 余裕がある → 少し戻す
+    if (next !== glPR) { glPR = next; renderer.setPixelRatio(glPR); renderer.setSize(vw, vh, false); }
+  }
   function resize() {
     const r = canvas.getBoundingClientRect();
     vw = Math.max(1, r.width || window.innerWidth); vh = Math.max(1, r.height || window.innerHeight);
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);   // 文字などの 2D 表示用
+    renderer.setPixelRatio(glPR); renderer.setSize(vw, vh, false);
     fx.width = Math.round(vw * dpr); fx.height = Math.round(vh * dpr);
     const aspect = vw / vh;
     camera.aspect = aspect;
@@ -1666,10 +1685,15 @@
   function renderCloseup() {
     if (!closeup || state === 'title') { closeRect = null; return; }
     const k = closeup.t, d = closeup.dur;
-    const open = clamp(Math.min(k / 0.2, (d - k) / 0.25), 0, 1), e = 1 - Math.pow(1 - open, 3);
+    const open = clamp(Math.min(k / 0.15, (d - k) / 0.2), 0, 1), e = 1 - Math.pow(1 - open, 3);
     if (e < 0.03) { closeRect = null; return; }
-    const full = Math.min(vw * (vw < 600 ? 0.64 : 0.46), vh * 0.42, 360), w = Math.round(full * (0.55 + 0.45 * e)), h = Math.round(w * 0.72);
-    const x = Math.round(vw - w - 12 - (full - w) / 2), y = 64;
+    // 職人さんの帽子より上に収まる大きさにする（画面上部、HUD の下）
+    chef.head.getWorldPosition(headW); headW.y += 0.36;
+    const hat = project(headW), y = 62;
+    let full = Math.min(vw * (vw < 600 ? 0.6 : 0.42), vh * 0.42 / 0.72, 340);
+    if (vw - full - 10 < hat.x + 70) full = Math.min(full, Math.max(80, hat.y - 14 - y) / 0.72);   // 横に職人さんと重なるときだけ、帽子より上に収める
+    const w = Math.round(full * (0.55 + 0.45 * e)), h = Math.round(w * 0.72);
+    const x = Math.round(vw - w - 10 - (full - w) / 2);
     closeRect = { x, y, w, h, e };
     const c = closeup.plate.pos, ang = closeup.a0 + closeup.dir * k * 0.45, dist = 0.66 - k * 0.05;
     closeCam.aspect = w / h; closeCam.updateProjectionMatrix();
@@ -1729,7 +1753,9 @@
   // ---------- ループ ----------
   let last = performance.now(), noRender = false, freeze = false, frameNo = 0;
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const frameMs = now - last;
+    const dt = Math.min(0.05, frameMs / 1000); last = now;
+    if (!noRender && !document.hidden && state !== 'paused') adaptResolution(frameMs);
     if (state !== 'paused' && !freeze) update(dt);
     // 手元のお皿（プレイヤーが持っている）
     handPos.set(0, -0.82, 0.5).unproject(camera).sub(camera.position).normalize();
@@ -1965,7 +1991,9 @@
     throwPlate, camera, scene, makePizza, makePlate, Music,
     async renderAudio(seconds, sfxDemo) { const buf = await Music.render(seconds, sfxDemo); const ch = [buf.getChannelData(0), buf.getChannelData(1)]; let peak = 0; for (const c of ch) for (let i = 0; i < c.length; i += 7) peak = Math.max(peak, Math.abs(c[i])); return { peak, wav: wavBase64(ch, buf.sampleRate) }; },
     step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) update(dt); },
-    setCam(px, py, pz, lx, ly, lz) { camBase.set(px, py, pz); camera.position.copy(camBase); camera.lookAt(lx, ly, lz); },
+    setLevel(n) { level = n; updateHud(); }, setScore(n) { score = n; updateHud(); }, setCombo(n) { combo = n; },
+    launch(delay = 0, preset = null) { launchPizza(delay, preset); }, texts: () => texts,
+        setCam(px, py, pz, lx, ly, lz) { camBase.set(px, py, pz); camera.position.copy(camBase); camera.lookAt(lx, ly, lz); },
     // 目標地点に止まる速度を数値的に求めて投げる（自動テスト用）
     throwAt(x, z) {
       const o = handPlate.position, dx = x - o.x, dz = z - o.z;

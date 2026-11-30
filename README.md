@@ -38,7 +38,7 @@ GitHub Secrets（`ANDROID_KEYSTORE_BASE64` など 4 つ）を登録すると、G
 | 全画面広告 | プレイ開始、タイトルに戻る、ポーズからの再開、結果画面からもう一度 のたびに毎回 |
 | リワード広告 | ピッツァを落としたときの「広告を見て続ける」（同じピッツァを同じ軌道で投げ直す。1 ゲーム 3 回まで。結果画面とシェア文に「やり直し N 回」） |
 
-- AdMob の本番 ID は `android/app/src/main/res/values/strings.xml`（アプリ ID）と `ads.js`（広告ユニット ID）に入れる。ID が空の広告は本番ビルドでは出さない
+- AdMob のアプリ ID は `android/app/src/main/res/values/strings.xml`、広告ユニット ID は `ads.js` にある。動作確認用 APK は Google 公式のテスト広告、Google Play 用の AAB（`ADMOB_MODE=production`）だけが本番の広告を使う
 - 手元でアプリ用ファイルを作る：`npm ci` → `npm run android:sync`（テスト広告）。Android Studio で開くなら `npm run android:open`
 - アプリ用のビルド（`npm run build:app`）では、Web 版だけのテスト用コード（`// @web-only-start` 〜 `// @web-only-end`）を取り除きます
 

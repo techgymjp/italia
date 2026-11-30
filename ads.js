@@ -13,11 +13,11 @@ const Ads = (() => {
         rewarded: 'ca-app-pub-3940256099942544/5224354917',
         banner: 'ca-app-pub-3940256099942544/9214589741',
       },
-      // 本番の広告ユニット ID（AdMob で作成したら入れる）。空の種類は本番ビルドでは出さない
+      // 本番の広告ユニット ID（空にした種類は本番ビルドでは出さない）
       production: {
-        interstitial: '',
-        rewarded: '',
-        banner: '',
+        interstitial: 'ca-app-pub-6411535997477460/1785987165',
+        rewarded: 'ca-app-pub-6411535997477460/2907497147',
+        banner: 'ca-app-pub-6411535997477460/5443703131',
       },
     },
   };
