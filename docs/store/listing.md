@@ -1,7 +1,7 @@
 # Google Play ストア掲載情報（下書き）
 
-Play Console の「ストアの掲載情報」に貼り付けて使います。既定の言語を日本語にし、「翻訳を管理」から英語（en-US）を追加してください。
-英語だけをまとめたファイルは `listing-en.txt` です。
+Play Console の「ストアの掲載情報」に貼り付けて使います。既定の言語を日本語にし、「翻訳を管理」から英語（en-US）とイタリア語（it-IT）を追加してください。
+英語だけ・イタリア語だけをまとめたファイルは `listing-en.txt`・`listing-it.txt` です。イタリア語のストアには、英語のスクリーンショットを使えます。
 
 ## 画像（このフォルダ）
 
@@ -130,6 +130,67 @@ Drop just one and it's game over. How many can you catch?
 
 Catch every hot pizza before it hits the table. Buon appetito!
 ```
+
+---
+
+## Italiano（it-IT）
+
+**Nome dell'app**（30 文字以内・29 文字）
+
+```
+Pizzaiolo: Prendi la Pizza 3D
+```
+
+**Breve descrizione**（80 文字以内・75 文字）
+
+```
+Lancia i piatti e prendi al volo le pizze calde del forno a legna! Gioco 3D
+```
+
+**Descrizione completa**（1688 文字）
+
+```
+Pizze calde in volo, appena sfornate!
+Pizzaiolo è un gioco di pizza in 3D da giocare con un dito, ambientato in una vera pizzeria napoletana.
+
+Il pizzaiolo, davanti al suo forno a legna, lancia una dopo l'altra le pizze appena sfornate verso i tavoli.
+Tu sei il cameriere: fai uno swipe verso l'alto per lanciare un piatto, fallo scivolare sulla tovaglia e prendi al volo ogni pizza proprio dove atterra.
+Basta farne cadere una sola ed è game over. Quante pizze riesci a prendere?
+
+■ FACILE DA GIOCARE, DIFFICILE DA SMETTERE
+• Basta uno swipe: la lunghezza decide la distanza, la direzione decide la mira
+• Mentre muovi il dito, un segno blu mostra dove si fermerà il piatto
+• Guarda il segno sul tavolo e l'ombra della pizza per capire dove cadrà
+• Prendila al centro per il bonus PERFETTO e concatena le prese per fare combo
+
+■ SEMPRE PIÙ VELOCE
+• Si sale di livello ogni sei pizze prese
+• Le pizze diventano più veloci, curvano e arrivano anche due alla volta
+• Un gioco casual veloce che mette alla prova riflessi e tempismo
+
+■ VERA PIZZA NAPOLETANA
+• Margherita, Diavola e Quattro Formaggi
+• Cornicione gonfio e bruciacchiato, mozzarella che si scioglie, pomodoro lucido e vapore che sale
+• A ogni presa, la tua pizza appena sfornata in primo piano
+
+■ L'ATMOSFERA DELLA PIZZERIA
+• Forno a legna in mosaico, tovaglie a quadretti bianchi e rossi, pavimento in cotto
+• Allegra tarantella originale con mandolino e fisarmonica
+
+■ CARATTERISTICHE
+• Miglior punteggio salvato e condivisione del risultato
+• Si gioca anche offline (pubblicità e condivisione richiedono la connessione)
+• In italiano, inglese e giapponese
+
+Prendi al volo ogni pizza prima che tocchi il tavolo. Buon appetito!
+```
+
+**イタリア語の ASO のメモ**
+
+- ねらう検索語：pizza、gioco pizza、pizzeria、pizza napoletana、forno a legna、prendi al volo、piatto、Margherita、gioco 3D、gioco casual、riflessi
+- アプリ名は「Pizzaiolo」に、イタリアで使われる言い方「Prendi la Pizza（ピザを取る）」と「3D」を足した
+- 簡単な説明は「piatti（お皿）」「prendi al volo（空中で受け止める）」「pizze calde（熱々のピザ）」「forno a legna（薪窯）」「Gioco 3D」を一文に入れた
+- 詳しい説明の冒頭 2 行に「pizza」「gioco」「3D」「pizzeria napoletana」を集めた
 
 ---
 
