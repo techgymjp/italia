@@ -109,6 +109,59 @@ html, body {
 }
 .share-link:hover, .share-link:focus-visible { background: #f6e7cf; }
 .share-msg { margin: 6px 0 0; min-height: 1.2em; font-size: 13px; color: #2f6b3a; font-weight: 700; word-break: break-all; }
+/* タイトル・結果カード：縦画面は1列、横画面（高さが低い）は2列 */
+.card-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "info" "actions"; }
+.g-head { grid-area: head; min-width: 0; }
+.g-info { grid-area: info; min-width: 0; }
+.g-actions { grid-area: actions; min-width: 0; }
+.keys-kbd { display: none; }
+@media (hover: hover) and (pointer: fine) { .keys-kbd { display: block; } }   /* キーボードの説明はパソコンだけ */
+@media (orientation: portrait) and (max-height: 700px) {   /* 背の低い縦画面（375×667 など） */
+  .card { padding: 16px 18px 14px; }
+  .logo { font-size: 54px; }
+  .sub { margin: 2px 0 10px; }
+  .howto { font-size: 13px; }
+  .howto li { padding: 5px 9px; }
+  .keys { margin: 4px 0 8px; }
+  .btn { padding: 11px 14px; margin-top: 8px; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .overlay {
+    padding: 8px max(10px, env(safe-area-inset-right, 0px)) 8px max(10px, env(safe-area-inset-left, 0px));
+  }
+  .card { padding: 12px 16px; border-width: 3px; border-radius: 16px; }
+  .card-grid { width: min(780px, 100%); column-gap: 18px; align-items: center; }
+  .card-title { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-areas: "head info" "actions info"; }
+  .card-over { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "head actions" "info actions"; }
+  .logo { font-size: 46px; }
+  .logo.small { font-size: 40px; }
+  .sub { margin: 2px 0 4px; font-size: 14px; }
+  .howto { font-size: 13px; margin: 0; }
+  .howto li { padding: 5px 8px; }
+  .keys { margin: 6px 0 0; }
+  .btn { padding: 10px 14px; font-size: 16px; margin-top: 8px; }
+  .link-btn { margin-top: 2px; padding: 4px 8px; }
+  .lang-switch { margin-top: 2px; }
+  .best { margin-top: 4px; }
+  .result { gap: 6px; margin: 4px 0 2px; }
+  .result div { padding: 5px; }
+  .result b { font-size: 20px; }
+  .share { margin-top: 8px; }
+  .share-row { margin-top: 6px; }
+  .share-link { min-height: 34px; }
+  .share-msg { margin-top: 4px; }
+}
+@media (orientation: landscape) and (max-height: 400px) {
+  .logo { font-size: 38px; }
+  .logo.small { font-size: 34px; }
+  .flag { margin-bottom: 2px; }
+  .howto { font-size: 12px; }
+  .howto li { padding: 4px 7px; margin-bottom: 3px; }
+  .keys { font-size: 11px; }
+  .btn { padding: 8px 12px; font-size: 15px; margin-top: 6px; }
+  .share-link { min-height: 32px; font-size: 13px; }
+  .result b { font-size: 18px; }
+}
 .result { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 4px; }
 .result div { background: #f6e7cf; border-radius: 10px; padding: 8px; }
 .result .lbl { display: block; font-size: 11px; color: #9a6b4b; }

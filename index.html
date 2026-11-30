@@ -29,17 +29,23 @@
   </div>
 
   <section id="screen-title" class="overlay show">
-    <div class="card">
-      <div class="flag"><i></i><i></i><i></i></div>
-      <h1 class="logo">Pizzaiolo</h1>
-      <p class="sub" data-i18n="sub">焼きたてピッツァが、窯から飛んでくる！</p>
+    <div class="card card-grid card-title">
+      <div class="g-head">
+        <div class="flag"><i></i><i></i><i></i></div>
+        <h1 class="logo">Pizzaiolo</h1>
+        <p class="sub" data-i18n="sub">焼きたてピッツァが、窯から飛んでくる！</p>
+      </div>
+      <div class="g-info">
       <ul class="howto">
         <li data-i18n="how1">🔥 奥の窯から、職人さんが焼きたてピッツァを投げてきます</li>
         <li data-i18n="how2">🎯 テーブルに出る着地マークと影で、落ちる場所を読もう</li>
         <li data-i18n-html="how3">🍽 画面を上へ<b>フリック</b>してお皿を投げ、テーブルの上を滑らせて着地点へ</li>
         <li data-i18n-html="how4">💥 1枚でも落としたら <b>ゲームオーバー</b></li>
       </ul>
-      <p class="keys" data-i18n="keys">指を動かした長さ＝距離、向き＝方向。動かしている間は止まる位置に青い印が出ます。キーボードは ←→ で狙い、スペース長押しで力をためて離す</p>
+      <p class="keys" data-i18n="keys">指を動かした長さ＝距離、向き＝方向。動かしている間は、お皿が止まる位置に青い印が出ます。</p>
+      <p class="keys keys-kbd" data-i18n="keysKbd">キーボード：←→ で狙い、スペース長押しで力をためて離すと投げる</p>
+      </div>
+      <div class="g-actions">
       <button id="btn-start" class="btn" data-i18n="start">Andiamo! はじめる</button>
       <button id="btn-music-title" class="link-btn">🎵 BGM オン</button>
       <div class="lang-switch" role="group" aria-label="Language">
@@ -48,6 +54,7 @@
         <button type="button" class="lang-btn" data-lang="it" lang="it">Italiano</button>
       </div>
       <p id="title-best" class="best"></p>
+      </div>
     </div>
   </section>
 
@@ -60,9 +67,12 @@
   </section>
 
   <section id="screen-over" class="overlay">
-    <div class="card">
-      <h1 class="logo small">Mamma mia!</h1>
-      <p class="sub" data-i18n="overSub">ピッツァが落ちてしまった…</p>
+    <div class="card card-grid card-over">
+      <div class="g-head">
+        <h1 class="logo small">Mamma mia!</h1>
+        <p class="sub" data-i18n="overSub">ピッツァが落ちてしまった…</p>
+      </div>
+      <div class="g-info">
       <div class="result">
         <div><span class="lbl">SCORE</span><b id="over-score">0</b></div>
         <div><span class="lbl" data-i18n="catches">キャッチ</span><b id="over-catches">0</b></div>
@@ -70,6 +80,8 @@
         <div><span class="lbl" data-i18n="maxCombo">最大コンボ</span><b id="over-combo">0</b></div>
       </div>
       <p id="over-best" class="best"></p>
+      </div>
+      <div class="g-actions">
       <button id="btn-retry" class="btn" data-i18n="retry">もう一度</button>
       <div class="share">
         <button id="btn-share" class="btn share-btn" data-i18n="share">結果をシェア</button>
@@ -81,6 +93,7 @@
         <p id="share-msg" class="share-msg" aria-live="polite"></p>
       </div>
       <button id="btn-home" class="btn ghost" data-i18n="toTitle">タイトルへ</button>
+      </div>
     </div>
   </section>
 </div>
