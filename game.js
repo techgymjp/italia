@@ -1024,41 +1024,74 @@
   // ---------- ピッツァのモデル ----------
   const VARIANTS = ['margherita', 'diavola', 'quattro', 'margherita'];
   const underMat = std({ map: undersideTexture(), roughness: 0.85 });
-  const pizzaMats = VARIANTS.map((v, i) => {
-    if (i === 3) return null;
-    const t = pizzaTextures(v, 1000 + i * 131);
-    return std({ map: t.map, bumpMap: t.bump, bumpScale: 0.14, roughnessMap: t.rough, roughness: 1, envMapIntensity: 0.5, side: T3.DoubleSide });
-  });
-  function pizzaGeometry(seed) {
-    const P = [[0, 0.0075], [0.06, 0.0078], [0.1, 0.0082], [0.113, 0.0095], [0.121, 0.015], [0.129, 0.024], [0.137, 0.03], [0.145, 0.031], [0.151, 0.027], [0.1555, 0.019], [0.157, 0.01], [0.154, 0.003], [0.148, 0.0]];
-    const geo = new T3.LatheGeometry(P.map(([r, y]) => new T3.Vector2(r, y)), 96);
+  const PIZZA_SCALE = 1.12;   // 直径 約35cm（ナポリの大きめの一枚、お皿から少しはみ出す）
+  // 生地の断面（中心 → 縁のコルニチョーネ → 外側の側面）
+  const PROFILE = [[0, 0.0075], [0.06, 0.0078], [0.1, 0.0082], [0.113, 0.0095], [0.121, 0.015], [0.129, 0.024], [0.137, 0.03], [0.145, 0.031], [0.151, 0.027], [0.1555, 0.019], [0.157, 0.01]];
+  const profileY = (r) => { for (let k = 1; k < PROFILE.length; k++) { const [r1, y1] = PROFILE[k], [r0, y0] = PROFILE[k - 1]; if (r <= r1) return lerp(y0, y1, (r - r0) / (r1 - r0)); } return 0.01; };
+  // 凹凸マップの明るさを実際の高さにして、チーズの盛り上がり・バジル・縁の気泡を立体にする
+  function pizzaReliefGeometry(heightCanvas, seed) {
+    const W = heightCanvas.width, H = heightCanvas.height, px = heightCanvas.getContext('2d').getImageData(0, 0, W, H).data;
+    const sample = (u, v) => {   // 双一次補間（CanvasTexture は上下反転で貼られる）
+      const x = clamp(u * (W - 1), 0, W - 1), y = clamp((1 - v) * (H - 1), 0, H - 1), x0 = x | 0, y0 = y | 0, x1 = Math.min(W - 1, x0 + 1), y1 = Math.min(H - 1, y0 + 1), fx = x - x0, fy = y - y0;
+      const g = (xx, yy) => px[(yy * W + xx) * 4];
+      return lerp(lerp(g(x0, y0), g(x1, y0), fx), lerp(g(x0, y1), g(x1, y1), fx), fy);
+    };
     const R = mulberry32(seed), ph = [R() * 7, R() * 7, R() * 7, R() * 7];
-    const pos = geo.attributes.position, uv = geo.attributes.uv;
-    for (let i = 0; i < pos.count; i++) {
-      let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-      const r = Math.hypot(x, z), a = Math.atan2(z, x);
-      if (r > 0.105) {
-        const f = clamp((r - 0.105) / 0.04, 0, 1);
-        const n = 0.22 * Math.sin(a * 3 + ph[0]) + 0.14 * Math.sin(a * 5 + ph[1]) + 0.1 * Math.sin(a * 9 + ph[2]) + 0.06 * Math.sin(a * 17 + ph[3]);
-        y *= 1 + n * f;
-        const rs = 1 + 0.018 * Math.sin(a * 4 + ph[1]) + 0.01 * Math.sin(a * 11 + ph[0]);
-        x *= rs; z *= rs;
+    const RINGS = 90, SEG = 168, rMax = 0.157, uvR = 2 * PIZZA_R * 1.02;
+    const rings = []; for (let k = 0; k <= RINGS; k++) rings.push([rMax * Math.pow(k / RINGS, 0.85), null]);
+    rings.push([0.154, 0.003], [0.148, 0.0]);   // 外側の側面（凹凸なし）
+    const pos = [], uvs = [], idx = [];
+    rings.forEach(([r0, fixedY]) => {
+      for (let j = 0; j <= SEG; j++) {
+        const a = j / SEG * Math.PI * 2;
+        let r = r0, y = fixedY ?? profileY(r0);
+        if (r0 > 0.105) {
+          const f = clamp((r0 - 0.105) / 0.04, 0, 1);
+          y *= 1 + (0.22 * Math.sin(a * 3 + ph[0]) + 0.14 * Math.sin(a * 5 + ph[1]) + 0.1 * Math.sin(a * 9 + ph[2]) + 0.06 * Math.sin(a * 17 + ph[3])) * f;
+          r *= 1 + 0.018 * Math.sin(a * 4 + ph[1]) + 0.01 * Math.sin(a * 11 + ph[0]);
+        }
+        const x = Math.cos(a) * r, z = Math.sin(a) * r, u = 0.5 + x / uvR, v = 0.5 - z / uvR;
+        if (fixedY === null) y += Math.max(0, sample(u, v) - 122) / 255 * 0.02;   // 最大 約4mm の盛り上がり
+        pos.push(x, y, z); uvs.push(u, v);
       }
-      pos.setXYZ(i, x, y, z);
-      uv.setXY(i, 0.5 + x / (2 * PIZZA_R * 1.02), 0.5 - z / (2 * PIZZA_R * 1.02));
+    });
+    const row = SEG + 1;
+    for (let k = 0; k < rings.length - 1; k++) for (let j = 0; j < SEG; j++) {
+      const a = k * row + j, b = (k + 1) * row + j;
+      idx.push(a, a + 1, b, b, a + 1, b + 1);
     }
-    geo.computeVertexNormals();
+    const geo = new T3.BufferGeometry();
+    geo.setAttribute('position', new T3.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new T3.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(idx); geo.computeVertexNormals();
     return geo;
   }
-  const pizzaGeos = [0, 1, 2].map((i) => pizzaGeometry(500 + i * 17));
+  // 粗さマップを反転して「つや（クリアコート）」の強さに：ソース・オイル・溶けたチーズは艶やかに、縁の生地はマットに
+  function glossFromRough(roughCanvas) {
+    const c = makeCanvas(roughCanvas.width, roughCanvas.height), g = c.getContext('2d');
+    g.drawImage(roughCanvas, 0, 0);
+    const im = g.getImageData(0, 0, c.width, c.height), d = im.data;
+    for (let i = 0; i < d.length; i += 4) { const v = clamp((185 - d[i]) / 160, 0, 1) * 255; d[i] = d[i + 1] = d[i + 2] = v; }
+    g.putImageData(im, 0, 0);
+    return tex(c, { srgb: false });
+  }
+  const pizzaKinds = VARIANTS.slice(0, 3).map((v, i) => {
+    const t = pizzaTextures(v, 1000 + i * 131);
+    const mat = new T3.MeshPhysicalMaterial({
+      map: t.map, bumpMap: t.bump, bumpScale: 0.06, roughnessMap: t.rough, roughness: 1,
+      clearcoat: 0.7, clearcoatMap: glossFromRough(t.rough.image), clearcoatRoughness: 0.22,
+      envMapIntensity: 0.6, side: T3.DoubleSide,
+    });
+    return { mat, geo: pizzaReliefGeometry(t.bump.image, 500 + i * 17) };
+  });
   const underGeo = new T3.CircleGeometry(0.149, 64); underGeo.rotateX(Math.PI / 2);
   function makePizza() {
     const g = new T3.Group();
     let vi = Math.floor(Math.random() * VARIANTS.length); if (vi === 3) vi = 0;   // マルゲリータが多め
-    const top = shadowy(new T3.Mesh(pizzaGeos[Math.floor(Math.random() * pizzaGeos.length)], pizzaMats[vi]), true, false);
+    const top = shadowy(new T3.Mesh(pizzaKinds[vi].geo, pizzaKinds[vi].mat), true, false);
     top.rotation.y = rand(0, Math.PI * 2);
     const under = shadowy(new T3.Mesh(underGeo, underMat), true, false); under.position.y = 0.0005;
-    g.add(top, under);
+    g.add(top, under); g.scale.setScalar(PIZZA_SCALE);
     scene.add(g);
     return g;
   }
@@ -1253,7 +1286,7 @@
       p.mesh.rotation.y += p.spin * dt;
       p.mesh.rotation.x = Math.sin(time * 3 + p.wob) * 0.18 * (1 - u);
       p.mesh.rotation.z = Math.cos(time * 2.4 + p.wob) * 0.12 * (1 - u);
-      if (Math.random() < 0.35) spawnSprite(steamTex, tmpV.clone().add(new V3(rand(-0.08, 0.08), 0.03, rand(-0.08, 0.08))), { size: 0.06, vel: new V3(rand(-0.05, 0.05), rand(0.25, 0.45), 0), life: 0.9, grow: 3, opacity: 0.5 });
+      if (Math.random() < 0.35) spawnSprite(steamTex, tmpV.clone().add(new V3(rand(-0.08, 0.08), 0.03, rand(-0.08, 0.08))), { size: 0.07, vel: new V3(rand(-0.05, 0.05), rand(0.25, 0.45), 0), life: 1.0, grow: 3.2, opacity: 0.62 });
       // 着地マーク
       if (u >= p.markFrom) {
         const a = clamp((u - p.markFrom) / 0.2, 0, 1) * (0.45 + 0.55 * u);
@@ -1288,7 +1321,7 @@
       texts.push({ pos: at, text: perfect ? `PERFETTO! +${pts}` : `+${pts}`, color: perfect ? '#ffd23f' : '#ffffff', life: 1.0, size: perfect ? 26 : 22 });
       if (combo > 1 && combo % 5 === 0) texts.push({ pos: at.clone().add(new V3(0, 0.15, 0)), text: `${combo} COMBO!`, color: '#7cf29a', life: 1.1, size: 22 });
       for (let i = 0; i < (perfect ? 14 : 6); i++) spawnSprite(sparkTex, at.clone().add(new V3(rand(-0.15, 0.15), rand(-0.2, 0), rand(-0.15, 0.15))), { size: 0.05, vel: new V3(rand(-0.4, 0.4), rand(0.3, 0.9), rand(-0.4, 0.4)), life: 0.6, grow: 0.3, additive: true });
-      for (let i = 0; i < 6; i++) spawnSprite(steamTex, bestPlate.pos.clone().add(new V3(rand(-0.1, 0.1), 0.04, rand(-0.1, 0.1))), { size: 0.07, vel: new V3(0, rand(0.25, 0.4), 0), life: 1.1, grow: 3, opacity: 0.55 });
+      for (let i = 0; i < 6; i++) spawnSprite(steamTex, bestPlate.pos.clone().add(new V3(rand(-0.1, 0.1), 0.04, rand(-0.1, 0.1))), { size: 0.08, vel: new V3(0, rand(0.22, 0.38), 0), life: 1.4, grow: 3.4, opacity: 0.65 });
       const newLevel = 1 + Math.floor(catches / 6);
       if (newLevel > level) {
         level = newLevel; sfx.level(); Music.setTempo(1 + Math.min(level - 1, 8) * 0.045);   // だんだん速くなるタランテッラ
@@ -1301,7 +1334,7 @@
       combo = 0; sfx.splat(); sfx.miss(); Music.volume(0.15, 0.2); shake = 0.6;
       p.mesh.position.set(p.target.x, TABLE_TOP + 0.004, p.target.z);
       p.mesh.rotation.set(rand(-0.06, 0.06), p.mesh.rotation.y, rand(-0.06, 0.06));
-      p.mesh.scale.set(1.04, 0.6, 1.04);
+      p.mesh.scale.set(1.04 * PIZZA_SCALE, 0.6 * PIZZA_SCALE, 1.04 * PIZZA_SCALE);
       decals.push(decal(splatTex, p.target.x, p.target.z, 0.55, 0.9));
       spawnBits(new V3(p.target.x, TABLE_TOP + 0.02, p.target.z), 'sauce', 18, 1.6);
       spawnBits(new V3(p.target.x, TABLE_TOP + 0.02, p.target.z), 'cheese', 10, 1.4);
