@@ -24,6 +24,7 @@
       privacy: 'プライバシーポリシー', privacyUrl: 'https://techgym.jp/privacy-policy/', adSettings: '広告の設定',
       share: '結果をシェア', copy: 'コピー', copied: 'コピーしました！', copyFail: 'コピーできませんでした。この文章を選んでコピーしてください：',
       shareText: '🍕 Pizzaiolo でスコア {score}！ ピッツァを {catches} 枚キャッチ（ど真ん中 {perfects} 枚）。あなたは何枚キャッチできる？',
+      getPlay: 'Google Play でダウンロード',   // @web-only
       loading: '音を準備中… {p}%', start: 'Andiamo! はじめる', resume: '再開する', toTitle: 'タイトルへ', retry: 'もう一度',
       overSub: 'ピッツァが落ちてしまった…', catches: 'キャッチ', perfects: 'ど真ん中', maxCombo: '最大コンボ',
       best: 'ベストスコア：{n}', newBest: '🎉 ベストスコア更新！', crash: 'ガシャン！', pause: '一時停止',
@@ -45,6 +46,7 @@
       privacy: 'Privacy policy', privacyUrl: 'https://techgym.jp/privacy-policy-en/', adSettings: 'Ad settings',
       share: 'Share your score', copy: 'Copy', copied: 'Copied!', copyFail: 'Couldn’t copy. Select this text and copy it:',
       shareText: '🍕 I scored {score} in Pizzaiolo and caught {catches} pizzas ({perfects} perfect). How many can you catch?',
+      getPlay: 'Get it on Google Play',   // @web-only
       loading: 'Preparing sound… {p}%', start: 'Andiamo! Start', resume: 'Resume', toTitle: 'Back to title', retry: 'Play again',
       overSub: 'A pizza hit the table…', catches: 'Catches', perfects: 'Perfect', maxCombo: 'Best combo',
       best: 'Best score: {n}', newBest: '🎉 New best score!', crash: 'Crash!', pause: 'Pause',
@@ -66,6 +68,7 @@
       privacy: 'Privacy', privacyUrl: 'https://techgym.jp/privacy-policy-en/', adSettings: 'Impostazioni annunci',
       share: 'Condividi il punteggio', copy: 'Copia', copied: 'Copiato!', copyFail: 'Copia non riuscita. Seleziona e copia questo testo:',
       shareText: '🍕 Ho fatto {score} punti a Pizzaiolo prendendo {catches} pizze ({perfects} perfette). Quante ne prendi tu?',
+      getPlay: 'Disponibile su Google Play',   // @web-only
       loading: 'Preparo l’audio… {p}%', start: 'Andiamo! Si comincia', resume: 'Riprendi', toTitle: 'Torna al menu', retry: 'Ancora una volta',
       overSub: 'Una pizza è caduta sul tavolo…', catches: 'Prese', perfects: 'Perfette', maxCombo: 'Combo massima',
       best: 'Record: {n}', newBest: '🎉 Nuovo record!', crash: 'Crac!', pause: 'Pausa',

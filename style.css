@@ -157,6 +157,7 @@ html, body {
   .share-row { margin-top: 6px; }
   .share-link { min-height: 34px; }
   .share-msg { margin-top: 4px; }
+  .play-link { margin-top: 8px; padding: 6px 12px; font-size: 13px; }
 }
 @media (orientation: landscape) and (max-height: 400px) {
   .logo { font-size: 38px; }
@@ -168,7 +169,15 @@ html, body {
   .btn { padding: 8px 12px; font-size: 15px; margin-top: 6px; }
   .share-link { min-height: 32px; font-size: 13px; }
   .result b { font-size: 18px; }
+  .play-link { margin-top: 6px; padding: 5px 10px; font-size: 12px; }
 }
+.play-link {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: fit-content; margin: 12px auto 0;
+  padding: 9px 16px; border-radius: 10px; background: #1f1a17; color: #fff; text-decoration: none;
+  font-size: 14px; font-weight: 800; box-shadow: 0 3px 0 rgba(0,0,0,.35); white-space: nowrap; max-width: 100%;
+}
+.play-link:hover, .play-link:focus-visible { background: #3a2a22; }
+.play-ico { width: 16px; height: 16px; color: #7ce08a; }
 .legal { margin: 10px 0 0; font-size: 12px; color: #8a6a52; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
 .legal a, .legal-btn { color: #8a6a52; font: inherit; font-size: 12px; text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; }
 .countdown { height: 6px; border-radius: 3px; background: #ecdcc2; overflow: hidden; margin-top: 12px; }
