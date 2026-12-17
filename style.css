@@ -96,7 +96,17 @@ html, body {
 html:lang(ko) body { font-family: "Noto Sans KR", "M PLUS Rounded 1c", system-ui, sans-serif; }
 html:lang(zh-Hant) body { font-family: "Noto Sans TC", "M PLUS Rounded 1c", system-ui, sans-serif; }
 html:lang(th) body { font-family: "Noto Sans Thai", "Noto Sans", system-ui, sans-serif; }
-html:lang(ar) body { font-family: "Noto Sans Arabic", "Noto Sans", system-ui, sans-serif; }
+html:lang(ar) body { font-family: "Noto Sans Arabic", "Noto Sans", system-ui, sans-serif; line-height: 1.35; }
+html:lang(ar) .btn, html:lang(ar) .share-link, html:lang(ar) .result b { line-height: 1.25; }
+/* ロゴ（イタリア語の決め台詞）は右から左の言語でも左から右に並べる（「Mamma mia!」の「!」が前に回らないように） */
+.logo { direction: ltr; unicode-bidi: isolate; }
+.flag { direction: ltr; }   /* イタリア国旗は右から左の言語でも 緑・白・赤 の順 */
+/* 「あそびかた」の見出しなど、ロゴの書体（Playball）にない文字は、その言語の書体で描く */
+.logo { font-family: "Playball", "M PLUS Rounded 1c", "Noto Sans", cursive; }
+html:lang(ko) .logo { font-family: "Playball", "Noto Sans KR", cursive; }
+html:lang(zh-Hant) .logo { font-family: "Playball", "Noto Sans TC", cursive; }
+html:lang(th) .logo { font-family: "Playball", "Noto Sans Thai", cursive; }
+html:lang(ar) .logo { font-family: "Playball", "Noto Sans Arabic", cursive; }
 .lang-select {
   display: block; margin: 8px auto 0; max-width: 100%; padding: 6px 30px 6px 12px; border: 1px solid #e0c9a6; border-radius: 999px;
   background: #fff; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
