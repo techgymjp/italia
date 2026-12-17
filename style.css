@@ -10,7 +10,7 @@ html, body {
   margin: 0; height: 100%; overflow: hidden; color-scheme: dark;
   background: #2a1610;
   color: var(--ink);
-  font-family: "M PLUS Rounded 1c", system-ui, sans-serif;
+  font-family: "M PLUS Rounded 1c", "Noto Sans", system-ui, sans-serif;
   -webkit-user-select: none; user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -74,7 +74,7 @@ html, body {
 }
 .logo.small { font-size: 52px; }
 .sub { margin: 4px 0 14px; font-weight: 700; }
-.howto { list-style: none; padding: 0; margin: 0 0 10px; text-align: left; font-size: 14px; }
+.howto { list-style: none; padding: 0; margin: 0 0 10px; text-align: start; font-size: 14px; }
 .howto li { padding: 6px 10px; border-radius: 8px; margin-bottom: 4px; background: #f6e7cf; }
 .keys { font-size: 12px; color: #8a6a52; margin: 6px 0 12px; }
 .best { font-size: 14px; color: #8a6a52; margin: 10px 0 0; min-height: 1em; }
@@ -92,13 +92,16 @@ html, body {
   color: #8a6a52; cursor: pointer; padding: 6px 10px; border-radius: 8px;
 }
 .link-btn:hover, .link-btn:focus-visible { background: #f6e7cf; }
-.lang-switch { display: flex; justify-content: center; gap: 4px; margin-top: 8px; }
-.lang-btn {
-  border: 1px solid #e0c9a6; background: transparent; color: #8a6a52; font: inherit; font-size: 13px; font-weight: 700;
-  padding: 5px 10px; border-radius: 999px; cursor: pointer;
+/* 言語ごとに、その文字を正しく描ける Noto を優先する */
+html:lang(ko) body { font-family: "Noto Sans KR", "M PLUS Rounded 1c", system-ui, sans-serif; }
+html:lang(zh-Hant) body { font-family: "Noto Sans TC", "M PLUS Rounded 1c", system-ui, sans-serif; }
+html:lang(th) body { font-family: "Noto Sans Thai", "Noto Sans", system-ui, sans-serif; }
+html:lang(ar) body { font-family: "Noto Sans Arabic", "Noto Sans", system-ui, sans-serif; }
+.lang-select {
+  display: block; margin: 8px auto 0; max-width: 100%; padding: 6px 30px 6px 12px; border: 1px solid #e0c9a6; border-radius: 999px;
+  background: #fff; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
 }
-.lang-btn[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
-.lang-btn:focus-visible, .btn:focus-visible, .icon-btn:focus-visible { outline: 3px solid #ffd23f; outline-offset: 2px; }
+.lang-select:focus-visible, .btn:focus-visible, .icon-btn:focus-visible { outline: 3px solid #ffd23f; outline-offset: 2px; }
 .share { margin-top: 10px; }
 .btn.share-btn { background: #2f6b3a; box-shadow: 0 4px 0 #1d4425; }
 .btn.share-btn:active { box-shadow: 0 1px 0 #1d4425; }
@@ -148,7 +151,7 @@ html, body {
   .keys { margin: 6px 0 0; }
   .btn { padding: 10px 14px; font-size: 16px; margin-top: 8px; }
   .link-btn { margin-top: 2px; padding: 4px 8px; }
-  .lang-switch { margin-top: 2px; }
+  .lang-select { margin-top: 4px; padding: 4px 28px 4px 10px; font-size: 13px; }
   .best { margin-top: 4px; }
   .result { gap: 6px; margin: 4px 0 2px; }
   .result div { padding: 5px; }

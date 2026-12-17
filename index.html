@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#2a1610">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playball&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playball&family=M+PLUS+Rounded+1c:wght@400;700;800&family=Noto+Sans:wght@400;700;800&family=Noto+Sans+KR:wght@400;700;800&family=Noto+Sans+TC:wght@400;700;800&family=Noto+Sans+Thai:wght@400;700;800&family=Noto+Sans+Arabic:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -21,9 +21,9 @@
   <div id="power" class="power" aria-hidden="true"><div class="power-bar"><div id="power-fill"></div></div><div id="power-aim" class="power-aim"></div></div>
 
   <div id="hud" class="hud hidden">
-    <div class="hud-box"><span class="lbl">SCORE</span><span id="hud-score">0</span></div>
-    <div class="hud-box"><span class="lbl">LEVEL</span><span id="hud-level">1</span></div>
-    <div class="hud-box"><span class="lbl">BEST</span><span id="hud-best">0</span></div>
+    <div class="hud-box"><span class="lbl" data-i18n="hudScore">SCORE</span><span id="hud-score">0</span></div>
+    <div class="hud-box"><span class="lbl" data-i18n="hudLevel">LEVEL</span><span id="hud-level">1</span></div>
+    <div class="hud-box"><span class="lbl" data-i18n="hudBest">BEST</span><span id="hud-best">0</span></div>
     <button id="btn-music" class="icon-btn" aria-label="BGM">🎵</button>
     <button id="btn-pause" class="icon-btn" aria-label="一時停止" data-i18n-aria="pause">⏸</button>
   </div>
@@ -41,11 +41,7 @@
         <button id="btn-howto" class="btn ghost" data-i18n="howtoBtn">あそびかた</button>
         <a id="play-link-title" class="play-link" href="https://play.google.com/store/apps/details?id=jp.techgym.italia" target="_blank" rel="noopener"><svg class="play-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17l14-8.5z" fill="currentColor"/></svg><span data-i18n="getPlay">Google Play でダウンロード</span></a> <!-- @web-only（Google Play へのリンク。アプリ用のビルドでは取り除く） -->
         <button id="btn-music-title" class="link-btn">🎵 BGM オン</button>
-        <div class="lang-switch" role="group" aria-label="Language">
-          <button type="button" class="lang-btn" data-lang="ja" lang="ja">日本語</button>
-          <button type="button" class="lang-btn" data-lang="en" lang="en">English</button>
-          <button type="button" class="lang-btn" data-lang="it" lang="it">Italiano</button>
-        </div>
+        <select id="lang-select" class="lang-select" aria-label="Language"></select>
         <p class="legal">
           <span id="build-info"></span>
           <a id="privacy-link" href="https://techgym.jp/privacy-policy/" target="_blank" rel="noopener" data-i18n="privacy">プライバシーポリシー</a>
@@ -104,7 +100,7 @@
       </div>
       <div class="g-info">
       <div class="result">
-        <div><span class="lbl">SCORE</span><b id="over-score">0</b></div>
+        <div><span class="lbl" data-i18n="hudScore">SCORE</span><b id="over-score">0</b></div>
         <div><span class="lbl" data-i18n="catches">キャッチ</span><b id="over-catches">0</b></div>
         <div><span class="lbl" data-i18n="perfects">ど真ん中</span><b id="over-perfect">0</b></div>
         <div><span class="lbl" data-i18n="maxCombo">最大コンボ</span><b id="over-combo">0</b></div>
@@ -133,6 +129,21 @@
 <script src="build-info.js"></script>
 <script src="ads-config.js"></script>
 <script src="ads.js"></script>
+<script src="lang/ja.js"></script>
+<script src="lang/en.js"></script>
+<script src="lang/es.js"></script>
+<script src="lang/pt.js"></script>
+<script src="lang/de.js"></script>
+<script src="lang/fr.js"></script>
+<script src="lang/it.js"></script>
+<script src="lang/ko.js"></script>
+<script src="lang/zh.js"></script>
+<script src="lang/id.js"></script>
+<script src="lang/ru.js"></script>
+<script src="lang/vi.js"></script>
+<script src="lang/tr.js"></script>
+<script src="lang/th.js"></script>
+<script src="lang/ar.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const out = path.join(root, 'www');
 fs.rmSync(out, { recursive: true, force: true });
-for (const item of ['index.html', 'style.css', 'game.js', 'ads.js', 'vendor', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png']) {
+for (const item of ['index.html', 'style.css', 'game.js', 'ads.js', 'lang', 'vendor', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png']) {
   const src = path.join(root, item);
   if (fs.existsSync(src)) fs.cpSync(src, path.join(out, item), { recursive: true });
 }
@@ -22,7 +22,8 @@ fs.writeFileSync(path.join(out, 'build-info.js'), `// ビルド時に生成\nwin
 // 印は、その行に「@web-only」、または「@web-only-start」〜「@web-only-end」で囲む
 const app = process.argv.includes('--app');
 if (app) {
-  for (const file of ['index.html', 'game.js']) {
+  const langFiles = fs.readdirSync(path.join(out, 'lang')).filter((f) => f.endsWith('.js')).map((f) => `lang/${f}`);
+  for (const file of ['index.html', 'game.js', ...langFiles]) {
     const f = path.join(out, file);
     const lines = fs.readFileSync(f, 'utf8').split('\n');
     const kept = [];

@@ -8,101 +8,55 @@
 (() => {
   const $ = (s) => document.querySelector(s);
 
-  // ---------- 言語（日本語 / English / Italiano） ----------
-  const STR = {
-    ja: {
-      sub: '焼きたてピッツァが、窯から飛んでくる！',
-      how1: '🔥 奥の窯から、職人さんが焼きたてピッツァを投げてきます',
-      how2: '🎯 テーブルに出る着地マークと影で、落ちる場所を読もう',
-      how3: '🍽 画面を上へ<b>フリック</b>してお皿を投げ、テーブルの上を滑らせて着地点へ',
-      how4: '💥 1枚でも落としたら <b>ゲームオーバー</b>',
-      keys: '指を動かした長さ＝距離、向き＝方向。動かしている間は、お皿が止まる位置に青い印が出ます。',
-      keysKbd: 'キーボード：←→ で狙い、スペース長押しで力をためて離すと投げる',
-      howtoBtn: 'あそびかた', howtoTitle: 'あそびかた', back: 'もどる',
-      continueText: '広告を見ると、落としたピッツァをもう一度投げてもらえます', continueBtn: '▶ 広告を見て続ける', continueLeft: 'あと {n} 回使えます', giveUp: 'あきらめる',
-      retries: 'やり直し {n} 回', shareRetry: '（やり直し {n} 回）',
-      privacy: 'プライバシーポリシー', privacyUrl: 'https://techgym.jp/privacy-policy/', adSettings: '広告の設定',
-      share: '結果をシェア', copy: 'コピー', copied: 'コピーしました！', copyFail: 'コピーできませんでした。この文章を選んでコピーしてください：',
-      shareText: '🍕 Pizzaiolo でスコア {score}！ ピッツァを {catches} 枚キャッチ（ど真ん中 {perfects} 枚）。あなたは何枚キャッチできる？',
-      getPlay: 'Google Play でダウンロード',   // @web-only
-      loading: '音を準備中… {p}%', start: 'Andiamo! はじめる', resume: '再開する', toTitle: 'タイトルへ', retry: 'もう一度',
-      overSub: 'ピッツァが落ちてしまった…', catches: 'キャッチ', perfects: 'ど真ん中', maxCombo: '最大コンボ',
-      best: 'ベストスコア：{n}', newBest: '🎉 ベストスコア更新！', crash: 'ガシャン！', pause: '一時停止',
-      bgmOn: '🎵 BGM オン', bgmOff: '🔇 BGM オフ', bgmAriaOn: 'BGMをオフにする', bgmAriaOff: 'BGMをオンにする',
-      noThree: '3Dエンジンを読み込めませんでした。ページを再読み込みしてください。', noWebgl: 'この端末では3D表示（WebGL）が使えません。',
-      desc: '窯から飛んでくる焼きたてピッツァを、お皿を投げて受け止める3Dゲーム',
-    },
-    en: {
-      sub: 'Fresh pizzas are flying out of the oven!',
-      how1: '🔥 The pizzaiolo tosses hot pizzas from the wood-fired oven',
-      how2: '🎯 Read the landing mark and the shadow to see where each one will land',
-      how3: '🍽 <b>Flick</b> up to throw a plate and slide it across the table to the landing spot',
-      how4: '💥 Drop a single pizza and it’s <b>game over</b>',
-      keys: 'How far you swipe sets the distance, the direction sets the aim. A blue mark shows where the plate will stop.',
-      keysKbd: 'Keyboard: ← → to aim, hold Space to charge, release to throw.',
-      howtoBtn: 'How to play', howtoTitle: 'How to play', back: 'Back',
-      continueText: 'Watch an ad and the pizzaiolo will throw the dropped pizza again.', continueBtn: '▶ Watch an ad to continue', continueLeft: '{n} left', giveUp: 'Give up',
-      retries: 'Retries: {n}', shareRetry: ' ({n} retries)',
-      privacy: 'Privacy policy', privacyUrl: 'https://techgym.jp/privacy-policy-en/', adSettings: 'Ad settings',
-      share: 'Share your score', copy: 'Copy', copied: 'Copied!', copyFail: 'Couldn’t copy. Select this text and copy it:',
-      shareText: '🍕 I scored {score} in Pizzaiolo and caught {catches} pizzas ({perfects} perfect). How many can you catch?',
-      getPlay: 'Get it on Google Play',   // @web-only
-      loading: 'Preparing sound… {p}%', start: 'Andiamo! Start', resume: 'Resume', toTitle: 'Back to title', retry: 'Play again',
-      overSub: 'A pizza hit the table…', catches: 'Catches', perfects: 'Perfect', maxCombo: 'Best combo',
-      best: 'Best score: {n}', newBest: '🎉 New best score!', crash: 'Crash!', pause: 'Pause',
-      bgmOn: '🎵 Music on', bgmOff: '🔇 Music off', bgmAriaOn: 'Turn music off', bgmAriaOff: 'Turn music on',
-      noThree: 'The 3D engine didn’t load. Please reload the page.', noWebgl: 'This device can’t show 3D graphics (WebGL).',
-      desc: 'A 3D game: catch fresh pizzas flying out of the oven by throwing plates.',
-    },
-    it: {
-      sub: 'Le pizze appena sfornate volano dal forno!',
-      how1: '🔥 Il pizzaiolo lancia pizze calde dal forno a legna',
-      how2: '🎯 Guarda il segno e l’ombra sul tavolo per capire dove atterrerà',
-      how3: '🍽 Fai uno <b>swipe</b> verso l’alto per lanciare un piatto e farlo scivolare sul tavolo fino al punto giusto',
-      how4: '💥 Se ne cade anche una sola, è <b>game over</b>',
-      keys: 'La lunghezza dello swipe decide la distanza, la direzione la mira. Un segno blu mostra dove si fermerà il piatto.',
-      keysKbd: 'Tastiera: ← → per mirare, tieni premuto Spazio per caricare e rilascia per lanciare.',
-      howtoBtn: 'Come si gioca', howtoTitle: 'Come si gioca', back: 'Indietro',
-      continueText: 'Guarda una pubblicità e il pizzaiolo lancerà di nuovo la pizza caduta.', continueBtn: '▶ Guarda e continua', continueLeft: 'Ancora {n} volte', giveUp: 'Mi arrendo',
-      retries: 'Riprovi: {n}', shareRetry: ' ({n} riprovi)',
-      privacy: 'Privacy', privacyUrl: 'https://techgym.jp/privacy-policy-en/', adSettings: 'Impostazioni annunci',
-      share: 'Condividi il punteggio', copy: 'Copia', copied: 'Copiato!', copyFail: 'Copia non riuscita. Seleziona e copia questo testo:',
-      shareText: '🍕 Ho fatto {score} punti a Pizzaiolo prendendo {catches} pizze ({perfects} perfette). Quante ne prendi tu?',
-      getPlay: 'Disponibile su Google Play',   // @web-only
-      loading: 'Preparo l’audio… {p}%', start: 'Andiamo! Si comincia', resume: 'Riprendi', toTitle: 'Torna al menu', retry: 'Ancora una volta',
-      overSub: 'Una pizza è caduta sul tavolo…', catches: 'Prese', perfects: 'Perfette', maxCombo: 'Combo massima',
-      best: 'Record: {n}', newBest: '🎉 Nuovo record!', crash: 'Crac!', pause: 'Pausa',
-      bgmOn: '🎵 Musica sì', bgmOff: '🔇 Musica no', bgmAriaOn: 'Disattiva la musica', bgmAriaOff: 'Attiva la musica',
-      noThree: 'Impossibile caricare il motore 3D. Ricarica la pagina.', noWebgl: 'Questo dispositivo non supporta la grafica 3D (WebGL).',
-      desc: 'Un gioco 3D: prendi al volo le pizze appena sfornate lanciando i piatti.',
-    },
+  // ---------- 言語（15 言語。文言は lang/<言語>.js） ----------
+  const STR = window.PIZZAIOLO_I18N || {};
+  const LANGS = ['ja', 'en', 'es', 'pt', 'de', 'fr', 'it', 'ko', 'zh', 'id', 'ru', 'vi', 'tr', 'th', 'ar'].filter((c) => STR[c]);
+  // 端末やURLの言語コードを、このゲームの言語に合わせる（zh-TW → zh、in → id など）
+  const normLang = (raw) => {
+    const c = String(raw || '').toLowerCase().replace('_', '-');
+    if (!c) return null;
+    if (LANGS.includes(c)) return c;
+    const head = c.split('-')[0];
+    if (head === 'in') return 'id';
+    return LANGS.includes(head) ? head : null;
   };
-  const LANGS = Object.keys(STR);
   const store0 = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
   let lang = (() => {
-    const h = (location.hash || '').slice(1).toLowerCase();
-    if (LANGS.includes(h)) return h;
-    const saved = store0('pizzaiolo.lang');
-    if (LANGS.includes(saved)) return saved;
-    for (const l of navigator.languages || [navigator.language || '']) { const c = String(l).slice(0, 2).toLowerCase(); if (LANGS.includes(c)) return c; }
+    const q = normLang(new URLSearchParams(location.search).get('lang'));   // ?lang=ko など
+    if (q) return q;
+    const h = normLang((location.hash || '').slice(1));
+    if (h) return h;
+    const saved = normLang(store0('pizzaiolo.lang'));
+    if (saved) return saved;
+    for (const l of navigator.languages || [navigator.language || '']) { const c = normLang(l); if (c) return c; }
     return 'en';
   })();
-  const t = (key, vars = {}) => String(STR[lang][key] ?? STR.en[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+  const t = (key, vars = {}) => String((STR[lang] && STR[lang][key]) ?? (STR.en && STR.en[key]) ?? key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
   const onLangChange = [];
+  // タイトル画面の言語の切り替え（各言語の名前はその言語で書く）
+  const langSelect = document.getElementById('lang-select');
+  if (langSelect) {
+    LANGS.forEach((c) => { const o = document.createElement('option'); o.value = c; o.textContent = STR[c].name; o.lang = STR[c].htmlLang; langSelect.appendChild(o); });
+    langSelect.addEventListener('change', () => {
+      lang = langSelect.value; try { localStorage.setItem('pizzaiolo.lang', lang); } catch { /* noop */ }
+      applyLang();
+    });
+  }
   function applyLang() {
-    document.documentElement.lang = lang;
+    const L = STR[lang] || {};
+    document.documentElement.lang = L.htmlLang || lang;
+    document.documentElement.dir = L.dir || 'ltr';   // アラビア語は右から左
     document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
     document.querySelectorAll('[data-i18n-aria]').forEach((el) => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
-    document.querySelectorAll('.lang-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    if (langSelect) { langSelect.value = lang; langSelect.setAttribute('aria-label', t('langLabel')); }
     const md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', t('desc'));
     onLangChange.forEach((f) => f());
   }
-  document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => {
-    lang = b.dataset.lang; try { localStorage.setItem('pizzaiolo.lang', lang); } catch { /* noop */ }
-    applyLang();
-  }));
   applyLang();
+  // キャンバスに描く文字のフォント（言語ごとに、その文字を正しく描ける Noto を先に）
+  const UI_FONTS = { ko: '"Noto Sans KR"', zh: '"Noto Sans TC"', th: '"Noto Sans Thai"', ar: '"Noto Sans Arabic"' };
+  const uiFont = () => `${UI_FONTS[lang] ? UI_FONTS[lang] + ', ' : ''}"M PLUS Rounded 1c", "Noto Sans", sans-serif`;
 
   const T3 = window.THREE;
   if (!T3) { $('#title-best').textContent = t('noThree'); return; }
@@ -1455,13 +1409,13 @@
       p.mesh.rotation.set(0, p.spinA || 0, 0);
       const at = new V3(bestPlate.pos.x, TABLE_TOP + 0.25, bestPlate.pos.z);
       texts.push({ pos: at, text: perfect ? `PERFETTO! +${pts}` : `+${pts}`, color: perfect ? '#ffd23f' : '#ffffff', life: 1.0, size: perfect ? 26 : 22 });
-      if (combo > 1 && combo % 5 === 0) texts.push({ pos: at.clone().add(new V3(0, 0.15, 0)), text: `${combo} COMBO!`, color: '#7cf29a', life: 1.1, size: 22 });
+      if (combo > 1 && combo % 5 === 0) texts.push({ pos: at.clone().add(new V3(0, 0.15, 0)), text: t('combo', { n: combo }), color: '#7cf29a', life: 1.1, size: 22 });
       for (let i = 0; i < (perfect ? 14 : 6); i++) spawnSprite(sparkTex, at.clone().add(new V3(rand(-0.15, 0.15), rand(-0.2, 0), rand(-0.15, 0.15))), { size: 0.05, vel: new V3(rand(-0.4, 0.4), rand(0.3, 0.9), rand(-0.4, 0.4)), life: 0.6, grow: 0.3, additive: true });
       for (let i = 0; i < (MOBILE ? 3 : 6); i++) spawnSprite(steamTex, bestPlate.pos.clone().add(new V3(rand(-0.1, 0.1), 0.04, rand(-0.1, 0.1))), { size: 0.08, vel: new V3(0, rand(0.22, 0.38), 0), life: 1.4, grow: 3.4, opacity: 0.65 });
       const newLevel = 1 + Math.floor(catches / 6);
       if (newLevel > level) {
         level = newLevel; sfx.level(); Music.setTempo(1 + Math.min(level - 1, 8) * 0.045);   // だんだん速くなるタランテッラ
-        texts.push({ screen: true, x: 0.5, y: 0.32, text: `LEVEL ${level}`, color: '#ffd23f', life: 1.6, size: 40 });
+        texts.push({ screen: true, x: 0.5, y: 0.32, text: t('levelUp', { n: level }), color: '#ffd23f', life: 1.6, size: 40 });
         say(level >= 6 ? 'Velocissimo!' : 'Più veloce!', 1.4);
       }
       updateHud();
@@ -1723,7 +1677,7 @@
     g.font = `400 ${Math.round(bh * 0.85)}px "Playball", Georgia, serif`; g.fillStyle = '#fff3dc';
     g.fillText(closeup.name, x + 10, y + h - bh * 0.55);
     if (closeup.perfect) {   // 右上のバッジ
-      g.font = `800 ${Math.round(bh * 0.48)}px "M PLUS Rounded 1c", sans-serif`;
+      g.font = `800 ${Math.round(bh * 0.48)}px ${uiFont()}`;
       const tw = g.measureText('PERFETTO!').width + 16, th = bh * 0.8;
       g.fillStyle = '#c8102e'; g.beginPath(); g.roundRect(x + w - tw - 8, y + 8, tw, th, th / 2); g.fill();
       g.fillStyle = '#ffd23f'; g.textAlign = 'center'; g.fillText('PERFETTO!', x + w - 8 - tw / 2, y + 8 + th / 2 + 1);
@@ -1732,12 +1686,13 @@
   }
   function drawOverlay() {
     const g = fxc;
+    g.direction = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, vw, vh);
     g.textAlign = 'center'; g.textBaseline = 'middle';
     for (const t of texts) {
       const p = t.screen ? { x: t.x * vw, y: t.y * vh } : project(t.pos);
       g.globalAlpha = clamp(t.life * 2, 0, 1);
-      g.font = `800 ${t.size}px "M PLUS Rounded 1c", sans-serif`;
+      g.font = `800 ${t.size}px ${uiFont()}`;
       const half = g.measureText(t.text).width / 2 + 6; p.x = clamp(p.x, half, vw - half);   // 画面の端で切れないように
       g.lineWidth = 5; g.strokeStyle = 'rgba(40,22,12,.85)'; g.strokeText(t.text, p.x, p.y);
       g.fillStyle = t.color; g.fillText(t.text, p.x, p.y);
@@ -1747,7 +1702,7 @@
     if (chef.sayT > 0 && chef.say && state !== 'title') {
       chef.head.getWorldPosition(headW); headW.y += 0.42;
       const p = project(headW);
-      g.font = '800 17px "M PLUS Rounded 1c", sans-serif';
+      g.font = `800 17px ${uiFont()}`;
       const w = g.measureText(chef.say).width + 22, bx = p.x + 14, by = p.y - 30;
       g.fillStyle = 'rgba(255,248,236,.95)'; g.beginPath(); g.roundRect(bx, by, w, 30, 10); g.fill();
       g.beginPath(); g.moveTo(bx + 8, by + 26); g.lineTo(bx - 8, by + 40); g.lineTo(bx + 22, by + 28); g.fill();

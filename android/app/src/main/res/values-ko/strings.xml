@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- ホーム画面に出るアプリ名（この言語の端末で使う） -->
+<resources>
+    <string name="app_name">피자이올로</string>
+    <string name="title_activity_main">피자이올로</string>
+</resources>

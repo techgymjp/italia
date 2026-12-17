@@ -13,7 +13,7 @@
 - ど真ん中キャッチ（PERFETTO）とコンボでボーナス
 - 結果画面からスコアをシェア（端末の共有シート、X、LINE、コピー）。シェアされるURLは紹介記事 https://techgym.jp/column/claude-code-game-pizzaiolo/
 
-言語：日本語 / English / Italiano（ブラウザの言語設定で自動選択。タイトル画面で切り替え可、URL 末尾に `#en` `#it` `#ja` を付けても指定できます）
+言語：日本語 / English / Español / Português (Brasil) / Deutsch / Français / Italiano / 한국어 / 繁體中文 / Bahasa Indonesia / Русский / Tiếng Việt / Türkçe / ไทย / العربية の 15 言語（端末の言語で自動選択。タイトル画面のプルダウンで切り替え可。URL に `?lang=ko` のように付けても指定できる。アラビア語は右から左に表示）。文言は `lang/<言語>.js`（キーは `lang/en.js` と同じ）
 
 キーボード：←→ で狙い、スペース長押しで力をためて離すと投げる。P で一時停止。
 
@@ -45,6 +45,7 @@ GitHub Secrets（`ANDROID_KEYSTORE_BASE64` など 4 つ）を登録すると、G
 
 ## 構成
 - `index.html` / `style.css` / `game.js` — ビルド不要の静的ファイル（Web 版はこのまま配信）
+- `lang/*.js` — 画面の文言（15 言語）。Android のホーム画面のアプリ名は `android/app/src/main/res/values-<言語>/strings.xml`
 - `ads.js` / `ads-config.js` / `build-info.js` — 広告（アプリのみ動く）、広告モード、ビルド番号。アプリ用は `scripts/build-web.js` が `www/` に作り直す
 - `android/` / `capacitor.config.json` / `assets/` — Android アプリ（`assets/` はアイコンと起動画面の元画像）
 - `favicon.svg` / `favicon-32.png` / `apple-touch-icon.png` — アイコン

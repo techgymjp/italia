@@ -7,6 +7,7 @@ on:
       - 'style.css'
       - 'game.js'
       - 'ads.js'
+      - 'lang/**'
       - 'vendor/**'
       - 'android/**'
       - 'scripts/**'
