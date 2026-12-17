@@ -1674,7 +1674,10 @@
     grd.addColorStop(0, 'rgba(30,15,8,0)'); grd.addColorStop(1, 'rgba(30,15,8,.75)');
     g.fillStyle = grd; g.fillRect(x, y + h - bh * 1.6, w, bh * 1.6);
     g.textBaseline = 'middle'; g.textAlign = 'left';
-    g.font = `400 ${Math.round(bh * 0.85)}px "Playball", Georgia, serif`; g.fillStyle = '#fff3dc';
+    let nameSize = Math.round(bh * 0.85);   // 長い名前（Quattro Formaggi）は枠に収まるまで小さくする
+    g.font = `400 ${nameSize}px "Playball", Georgia, serif`;
+    while (g.measureText(closeup.name).width > w - 20 && nameSize > 10) { nameSize -= 1; g.font = `400 ${nameSize}px "Playball", Georgia, serif`; }
+    g.fillStyle = '#fff3dc';
     g.fillText(closeup.name, x + 10, y + h - bh * 0.55);
     if (closeup.perfect) {   // 右上のバッジ
       g.font = `800 ${Math.round(bh * 0.48)}px ${uiFont()}`;
