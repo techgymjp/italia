@@ -1865,9 +1865,9 @@
   Ads.setBanner(true);   // タイトル画面ではバナーを出す（アプリのみ）
 
   // ---------- 結果のシェア ----------
-  const SHARE_URL = 'https://techgym.jp/column/claude-code-game-pizzaiolo/';   // ゲームを紹介している記事
+  const SHARE_URL = 'https://techgymjp.github.io/italia/';   // Web 版のゲーム（GitHub Pages）
   let lastResult = { score: 0, catches: 0, perfects: 0 };
-  const shareText = () => `${t('shareText', lastResult)}${lastResult.retries ? t('shareRetry', { n: lastResult.retries }) : ''} #Pizzaiolo`;
+  const shareText = () => `${t('shareText', lastResult)}${lastResult.retries ? t('shareRetry', { n: lastResult.retries }) : ''} #Pizzaiolo #techgym`;
   function updateShare() {
     const text = shareText();
     $('#share-x').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(SHARE_URL)}`;

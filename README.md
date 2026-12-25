@@ -11,7 +11,7 @@
 - 音（BGM・効果音）はゲーム開始前に書き出しておき、プレイ中は再生するだけなので途切れません
 - 6枚キャッチごとにレベルアップ（速くなる・カーブする・2枚同時・着地マークが遅れて出る）
 - ど真ん中キャッチ（PERFETTO）とコンボでボーナス
-- 結果画面からスコアをシェア（端末の共有シート、X、LINE、コピー）。シェアされるURLは紹介記事 https://techgym.jp/column/claude-code-game-pizzaiolo/
+- 結果画面からスコアをシェア（端末の共有シート、X、LINE、コピー）。シェアされるURLは Web 版 https://techgymjp.github.io/italia/ 、共有文には #Pizzaiolo #techgym が付く
 
 言語：日本語 / English / Español / Português (Brasil) / Deutsch / Français / Italiano / 한국어 / 繁體中文 / Bahasa Indonesia / Русский / Tiếng Việt / Türkçe / ไทย / العربية の 15 言語（端末の言語で自動選択。タイトル画面のプルダウンで切り替え可。URL に `?lang=ko` のように付けても指定できる。アラビア語は右から左に表示）。文言は `lang/<言語>.js`（キーは `lang/en.js` と同じ）
 
